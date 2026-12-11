@@ -887,6 +887,24 @@ fn chat_lines(app: &App, width: usize) -> Vec<Line<'static>> {
             code_style,
         ));
     }
+    // Letter-by-letter reveal of the latest reply (full text is already
+    // in history; only its appearance is paced).
+    if let Some(full) = &app.streaming_text {
+        let partial: String = full.chars().take(app.streamed_chars()).collect();
+        if !partial.is_empty() {
+            if !lines.is_empty() {
+                lines.push(Line::from(""));
+            }
+            lines.extend(wrap_message(
+                "\u{25c6} ",
+                Style::new().fg(theme.accent).bold(),
+                &partial,
+                width,
+                Style::new().fg(theme.text),
+                Style::new().fg(theme.user),
+            ));
+        }
+    }
     lines
 }
 

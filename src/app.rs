@@ -58,7 +58,7 @@ pub struct CommandSpec {
     pub usage: &'static str,
 }
 
-pub const COMMANDS: [CommandSpec; 22] = [
+pub const COMMANDS: [CommandSpec; 23] = [
     CommandSpec { name: "model", desc: "choose model", usage: "/model [name]" },
     CommandSpec { name: "effort", desc: "reasoning effort", usage: "/effort [low|medium|high|xhigh|max]" },
     CommandSpec { name: "cd", desc: "change working directory", usage: "/cd [path]" },
@@ -79,6 +79,7 @@ pub const COMMANDS: [CommandSpec; 22] = [
     CommandSpec { name: "erase", desc: "factory reset (code required)", usage: "/erase" },
     CommandSpec { name: "clear", desc: "clear conversation", usage: "/clear" },
     CommandSpec { name: "update", desc: "check for updates and install them", usage: "/update" },
+    CommandSpec { name: "system", desc: "view/edit the system prompt", usage: "/system [set <text>|reset]" },
     CommandSpec { name: "help", desc: "list commands", usage: "/help" },
     CommandSpec { name: "quit", desc: "exit CatCode CLI", usage: "/quit" },
 ];
@@ -327,6 +328,11 @@ pub struct App {
     pub models_loading: HashSet<ProviderKind>,
     /// Last fetch failure per provider (shown in the picker status line).
     pub models_errors: HashMap<ProviderKind, String>,
+    /// Reply being revealed letter by letter (like opencode streaming).
+    /// The full text already sits in history; only its on-screen reveal
+    /// is paced. Flushed instantly on submit / tab switch.
+    pub streaming_text: Option<String>,
+    pub streaming_since: Option<Instant>,
 }
 
 impl App {
@@ -410,11 +416,23 @@ impl App {
             models_cache: HashMap::new(),
             models_loading: HashSet::new(),
             models_errors: HashMap::new(),
+            streaming_text: None,
+            streaming_since: None,
         }
     }
 
     /// Drain finished API responses (called every frame by the event loop).
     pub fn poll_api(&mut self) {
+        // Advance the letter-by-letter reveal of the latest reply.
+        if self.streaming_text.is_some()
+            && self
+                .streaming_text
+                .as_ref()
+                .map(|t| self.streamed_chars() >= t.chars().count())
+                .unwrap_or(false)
+        {
+            self.flush_streaming();
+        }
         while let Ok(event) = self.api_rx.try_recv() {
             if let ApiEvent::Local(text) = event {
                 self.push_line("info", text, LineKind::Info);
@@ -549,10 +567,17 @@ impl App {
                             role: Role::Assistant,
                             content: text.clone(),
                         });
-                        self.push_line("cat", text.clone(), LineKind::Assistant);
                         self.status.clear();
                         if was_build {
+                            // Build output is mostly file blocks for the
+                            // extractor; show it whole, not drip-fed.
+                            self.push_line("cat", text.clone(), LineKind::Assistant);
                             self.extract_and_write_build_files(&text);
+                        } else {
+                            // Reveal letter by letter, like opencode
+                            // streaming, instead of dumping one big block.
+                            self.streaming_text = Some(text);
+                            self.streaming_since = Some(Instant::now());
                         }
                     }
                 }
@@ -569,6 +594,26 @@ impl App {
 
     fn touch(&mut self) {
         self.last_activity = Instant::now();
+    }
+
+    /// Chars of the in-flight reveal to show by now: proportional pacing
+    /// (~900 chars/sec, whole reveal clamped to 0.6-3.5 seconds).
+    pub fn streamed_chars(&self) -> usize {
+        let (Some(full), Some(since)) = (&self.streaming_text, self.streaming_since) else {
+            return 0;
+        };
+        let total = full.chars().count();
+        let secs = (total as f64 / 900.0).clamp(0.6, 3.5);
+        let p = (since.elapsed().as_secs_f64() / secs).min(1.0);
+        (total as f64 * p) as usize
+    }
+
+    /// Finish any in-progress reveal instantly (submit, tab switch).
+    pub fn flush_streaming(&mut self) {
+        if let Some(text) = self.streaming_text.take() {
+            self.streaming_since = None;
+            self.push_line("cat", text, LineKind::Assistant);
+        }
     }
 
     /// Seconds the current request has been running (0 when idle).
@@ -798,7 +843,7 @@ impl App {
         crate::ui::theme_names()
             .iter()
             .position(|n| *n == cur)
-            .unwrap_or(0)
+            .unwrap_or(5) // mono, the default theme
     }
 
     fn set_theme(&mut self, name: &str) {
@@ -811,6 +856,7 @@ impl App {
 
     // --- chat tabs -------------------------------------------------------
     fn stash_session(&mut self) {
+        self.flush_streaming();
         if let Some(slot) = self.sessions.get_mut(self.active_tab) {
             slot.history = self.history.clone();
             slot.lines = self.lines.clone();
@@ -874,8 +920,15 @@ impl App {
     fn build_system_messages(&self) -> Vec<Message> {
         let mut msgs = vec![Message {
             role: Role::System,
-            content: "You are CatCode CLI, a helpful terminal coding agent.".to_string(),
+            content: self.config.effective_system_prompt(),
         }];
+        // Always-on formatting rule (also when a custom system prompt is
+        // set): no triple-backtick fences in replies. /build adds its own
+        // later, more specific fence instruction for machine extraction.
+        msgs.push(Message {
+            role: Role::System,
+            content: "Formatting: never use triple-backtick code fences in your replies. When showing code or commands, write them as plain indented lines with no backticks, and keep lines short enough for a terminal.".to_string(),
+        });
         // Active agent instructions (fresh scan so file edits apply).
         let agents = load_agents();
         if let Some(agent) = crate::agents::find_agent(&agents, &self.config.active_agent)
@@ -1765,6 +1818,22 @@ impl App {
                         label: l.to_string(),
                         value: l.to_string(),
                         desc: Self::effort_glyph(l).to_string(),
+                    })
+                    .collect()
+            }
+            "system" => {
+                let needle = arg.to_ascii_lowercase();
+                ["set", "reset"]
+                    .into_iter()
+                    .filter(|n| needle.is_empty() || n.starts_with(needle.as_str()))
+                    .map(|n| ArgSuggestion {
+                        label: n.to_string(),
+                        value: n.to_string(),
+                        desc: if n == "set" {
+                            "set a custom system prompt".to_string()
+                        } else {
+                            "restore the built-in default".to_string()
+                        },
                     })
                     .collect()
             }
@@ -2901,6 +2970,40 @@ impl App {
             "update" => {
                 self.start_update();
             }
+            "system" => {
+                let lower = arg.to_ascii_lowercase();
+                if arg.is_empty() {
+                    let custom = !self.config.system_prompt.trim().is_empty();
+                    let src = if custom { "custom" } else { "built-in default" };
+                    self.push_line(
+                        "info",
+                        format!("System prompt ({src}):\n{}", self.config.effective_system_prompt()),
+                        LineKind::Info,
+                    );
+                    self.push_line(
+                        "info",
+                        "Change it with /system set <text>, or /system reset for the built-in default.".to_string(),
+                        LineKind::Info,
+                    );
+                } else if lower.starts_with("set ") {
+                    let text = arg[4..].trim();
+                    if text.is_empty() {
+                        self.push_line("error", "Usage: /system set <prompt text>".to_string(), LineKind::Error);
+                    } else {
+                        self.config.system_prompt = text.to_string();
+                        if self.persist() {
+                            self.push_line("info", "System prompt updated. It applies from the next message.".to_string(), LineKind::Info);
+                        }
+                    }
+                } else if lower == "reset" {
+                    self.config.system_prompt.clear();
+                    if self.persist() {
+                        self.push_line("info", "System prompt reset to the built-in default.".to_string(), LineKind::Info);
+                    }
+                } else {
+                    self.push_line("error", "Usage: /system [set <text>|reset]".to_string(), LineKind::Error);
+                }
+            }
             "clear" => {
                 self.history.clear();
                 self.lines.clear();
@@ -3080,6 +3183,8 @@ impl App {
         }
         self.history_index = None;
         self.history_draft = None;
+        // A new submission finishes any reveal still in progress first.
+        self.flush_streaming();
         if prompt.starts_with('/') {
             self.input.clear();
             self.cursor = 0;

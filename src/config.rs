@@ -8,6 +8,10 @@ pub const LEGACY_CONFIG_DIR: &str = ".thundercode";
 pub const LEGACY2_CONFIG_DIR: &str = ".krypton";
 pub const CONFIG_FILE: &str = "config.toml";
 
+/// Built-in system prompt used when the user has not set a custom one
+/// via `/system set <text>` (stored in `Config::system_prompt`).
+pub const DEFAULT_SYSTEM_PROMPT: &str = "You are CatCode CLI, a helpful terminal coding agent.";
+
 /// Which AI provider the agent talks to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProviderKind {
@@ -231,6 +235,9 @@ pub struct Config {
     /// MCP servers to connect at startup (see /mcp).
     #[serde(default)]
     pub mcp_servers: Vec<McpServerConfig>,
+    /// Custom system prompt (see /system). Empty = built-in default.
+    #[serde(default)]
+    pub system_prompt: String,
 }
 
 impl Default for Config {
@@ -245,11 +252,23 @@ impl Default for Config {
             active_agent: String::new(),
             active_skills: Vec::new(),
             mcp_servers: Vec::new(),
+            system_prompt: String::new(),
         }
     }
 }
 
 impl Config {
+    /// The system prompt actually sent: the user's custom text when set,
+    /// otherwise the built-in default.
+    pub fn effective_system_prompt(&self) -> String {
+        let custom = self.system_prompt.trim();
+        if custom.is_empty() {
+            DEFAULT_SYSTEM_PROMPT.to_string()
+        } else {
+            custom.to_string()
+        }
+    }
+
     fn home_subdir(dir: &str) -> Result<PathBuf, String> {
         dirs::home_dir()
             .map(|home| home.join(dir).join(CONFIG_FILE))
