@@ -8,9 +8,26 @@
   html { scroll-behavior: smooth; background: var(--bg); scrollbar-color: #3d3d3d #050505; }
   ::selection { background: var(--text); color: var(--bg); }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
+    margin: 0; background: transparent; color: var(--text);
     font: 16px/1.6 ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
+  /* Ambient purple drift (owner override, dosed: background only, two
+     blobs plus one soft top glow, slow movement, content stays solid).
+     R-01/R-13 exception recorded at owner's explicit request. */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(840px 520px at 50% -8%, rgba(124, 92, 240, .20), transparent 65%);
+    animation: glowDrift 22s ease-in-out infinite alternate;
+  }
+  @keyframes glowDrift {
+    from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+    to { transform: translate3d(1.5%, 1.5%, 0) scale(1.05); }
+  }
+  .blob { position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(70px); }
+  .blob-a { width: 480px; height: 480px; top: -170px; left: 50%; margin-left: -240px; background: rgba(124, 92, 240, .30); animation: blobDriftA 24s ease-in-out infinite alternate; }
+  .blob-b { width: 380px; height: 380px; right: -130px; bottom: -150px; background: rgba(99, 102, 241, .22); animation: blobDriftB 28s ease-in-out infinite alternate; }
+  @keyframes blobDriftA { from { transform: translate3d(-30px, 0, 0); } to { transform: translate3d(30px, 24px, 0); } }
+  @keyframes blobDriftB { from { transform: translate3d(20px, 10px, 0); } to { transform: translate3d(-24px, -18px, 0); } }
   code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
   a { color: var(--accent); }
   button { cursor: pointer; font: inherit; }
@@ -180,4 +197,5 @@
       transition-duration: .01ms !important;
     }
     .caret { animation: none; }
+    .blob, body::before { animation: none; }
   }

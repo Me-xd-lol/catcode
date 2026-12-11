@@ -47,6 +47,17 @@
     if (!indicator || !tabScope) return;
     var link = tabScope.querySelector('a[data-scroll-link="' + currentSection + '"]');
     if (!link) return;
+    // On narrow screens the tab bar scrolls horizontally: keep the active
+    // tab in view so the indicator is never positioned off-screen.
+    var scroller = tabScope.parentElement;
+    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+      var sRect = scroller.getBoundingClientRect();
+      var lRect0 = link.getBoundingClientRect();
+      if (lRect0.left < sRect.left || lRect0.right > sRect.right) {
+        var desired = scroller.scrollLeft + (lRect0.left - sRect.left) - (sRect.width - lRect0.width) / 2;
+        scroller.scrollTo({ left: Math.max(0, desired), behavior: "auto" });
+      }
+    }
     var innerRect = tabScope.getBoundingClientRect();
     var r = link.getBoundingClientRect();
     var x = r.left - innerRect.left;
@@ -77,12 +88,26 @@
     if (history.replaceState) history.replaceState(null, "", "#" + name);
     moveIndicator(false);
   }
+  // While a click-initiated smooth scroll is travelling, the scrollspy
+  // must not steal the active tab for every section it passes through.
+  var spyLock = null;
+  var spyLockTimer = null;
+  function unlockSpy() {
+    spyLock = null;
+    if (spyLockTimer) { clearTimeout(spyLockTimer); spyLockTimer = null; }
+  }
   function goToSection(name) {
     var el = sectionsById[name];
     if (!el) return;
     setActive(name);
+    spyLock = name;
+    if (spyLockTimer) clearTimeout(spyLockTimer);
+    spyLockTimer = setTimeout(unlockSpy, 1800);
     el.scrollIntoView({ behavior: scrollBehavior });
   }
+  window.addEventListener("scrollend", unlockSpy, { passive: true });
+  window.addEventListener("wheel", unlockSpy, { passive: true });
+  window.addEventListener("touchstart", unlockSpy, { passive: true });
   function flashCmd(osKey) {
     var el = document.getElementById("cmd-" + osKey);
     if (!el) return;
@@ -105,7 +130,10 @@
     var spy = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) setActive(entry.target.id);
+          if (!entry.isIntersecting) return;
+          if (spyLock && entry.target.id !== spyLock) return;
+          if (spyLock) unlockSpy();
+          setActive(entry.target.id);
         });
       },
       { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
@@ -120,6 +148,9 @@
   setActive(currentSection);
   window.addEventListener("resize", function () { moveIndicator(true); });
   window.addEventListener("load", function () { moveIndicator(false); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { moveIndicator(true); });
+  }
 
   // Platform dropdown on the hero download button.
   var dlCaret = document.getElementById("hero-dl-caret");
