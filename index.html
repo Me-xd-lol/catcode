@@ -23,9 +23,8 @@
       <span class="topnav-inner">
         <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
         <a href="#overview" data-scroll-link="overview" aria-current="page">Overview</a>
-        <a href="#download" data-scroll-link="download">Download</a>
+        <a href="#quickstart" data-scroll-link="quickstart">Quick Start</a>
         <a href="#features" data-scroll-link="features">Features</a>
-        <a href="#install" data-scroll-link="install">Install</a>
         <a href="#commands" data-scroll-link="commands">Commands</a>
         <a href="#faq" data-scroll-link="faq">FAQ</a>
         <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
@@ -41,7 +40,7 @@
         <p class="hero-sub">Everyday coding, scripts, or your own agents: it starts here.<br>Open source, no account, no background server. One static binary.</p>
         <div class="hero-cta">
           <span class="dl-split">
-            <a class="btn" id="hero-dl" href="#download" data-scroll-link="download">Download CatCode</a><button class="btn dl-caret" id="hero-dl-caret" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose platform">▾</button>
+            <a class="btn" id="hero-dl" href="#quickstart" data-scroll-link="quickstart">Download CatCode</a><button class="btn dl-caret" id="hero-dl-caret" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose platform">▾</button>
             <span class="dl-menu" id="dl-menu" role="menu" hidden>
               <button type="button" data-os="win" role="menuitem"><span>Windows</span><span class="fname">.exe</span></button>
               <button type="button" data-os="linux" role="menuitem"><span>Linux</span><span class="fname">x86_64</span></button>
@@ -66,31 +65,12 @@
         </div>
       </div>
     </section>
-    <section class="section" id="download" aria-label="Download">
-      <h2>Download</h2>
-      <p class="lead">CatCode CLI v1.0.6 binaries. No installer, no account.
-        Download the file for your platform, make it executable
-        (Linux/macOS), and run it in a terminal.</p>
-      <table>
-        <thead><tr><th scope="col">Platform</th><th scope="col">File</th><th scope="col" style="width:11rem">Download</th></tr></thead>
-        <tbody>
-          <tr id="dl-win">
-            <td>Windows (x86_64)<span class="you-os">Your OS</span></td>
-            <td><span class="fname">catcode-windows-x86_64.exe</span><br><span style="color:var(--dim);font-size:.88rem">Run it in any terminal: PowerShell, Windows Terminal, or cmd.</span></td>
-            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-windows-x86_64.exe">Download</a></td>
-          </tr>
-          <tr id="dl-linux">
-            <td>Linux (x86_64)<span class="you-os">Your OS</span></td>
-            <td><span class="fname">catcode-linux-x86_64</span><br><span style="color:var(--dim);font-size:.88rem">Install to <code>~/.local/bin</code>. Full steps in the Install tab.</span></td>
-            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-linux-x86_64">Download</a></td>
-          </tr>
-          <tr id="dl-mac">
-            <td>macOS (Apple Silicon)<span class="you-os">Your OS</span></td>
-            <td><span class="fname">catcode-macos-arm64</span><br><span style="color:var(--dim);font-size:.88rem"><code>chmod +x catcode-macos-arm64</code>, then run it.</span></td>
-            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-macos-arm64">Download</a></td>
-          </tr>
-        </tbody>
-      </table>
+
+    <section class="section" id="quickstart" aria-label="Quick Start">
+      <h2>Quick Start</h2>
+      <p class="lead">One command installs CatCode v1.0.6, puts <code>catcode</code> on your
+        PATH, and plants the factory-reset secret. Prefer a manual download?
+        The table further down has per-OS binaries.</p>
       <h3 id="cmd-title">Install with one command</h3>
       <div class="cmd-box" id="cmd-win">
         <div class="cmd-title">Windows (PowerShell)</div>
@@ -104,46 +84,37 @@
         <div class="cmd-title">macOS</div>
         <pre class="block"><code>curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh</code></pre>
       </div>
-      <h3>After downloading</h3>
-      <p style="color:var(--dim)">First launch opens provider setup: paste an API key,
-        confirm the model, press Enter. Or use the one-command installer, which also
-        puts <code>catcode</code> on your PATH (see the Install tab).</p>
-      <p style="color:var(--dim)">Prefer source or an older version? See
-        <a href="https://github.com/Me-xd-lol/catcode/releases">all releases</a> or build from the repo (Install tab).</p>
-    </section>
-
-    <section class="section" id="features" aria-label="Features">
-      <h2>Features</h2>
-      <p class="lead">Everything below works today, in one static binary with no account and no telemetry.</p>
-      <dl>
-        <div class="feat"><dt><code>/build</code> that builds</dt><dd>Describe an app; CatCode improves the prompt, has the AI emit real files, writes them to disk, runs <code>cargo build</code>, and shows the actual verification output in chat.</dd></div>
-        <div class="feat"><dt>Every provider, plus yours</dt><dd>OpenAI, Anthropic, OpenRouter, Google, Meta, Mistral, DeepSeek, xAI, Alibaba built in, plus unlimited custom OpenAI-compatible providers via <code>/customadd</code>, each with its own key, URL, and model. The model picker loads your account's real model list from the provider.</dd></div>
-        <div class="feat"><dt>Undo with <code>/rewind</code></dt><dd>Every build snapshots overwritten files first. One command deletes what was created and restores what was replaced.</dd></div>
-        <div class="feat"><dt>Agents &amp; skills</dt><dd>Markdown profiles in <code>AGENTS/</code> and <code>SKILLS/</code>: instruction bundles with model/effort overrides, toggled live and injected into every request.</dd></div>
-        <div class="feat"><dt>MCP tools</dt><dd>Connect Model Context Protocol servers over stdio; their tools become model-callable functions mid-conversation, executed locally in a bounded loop.</dd></div>
-        <div class="feat"><dt>Tabs that name themselves</dt><dd>Multiple chats with clickable tabs, AI-generated titles, <code>/fork</code> branching, and <code>Ctrl+Esc</code> to close.</dd></div>
-        <div class="feat"><dt>Cancellable, always</dt><dd><code>Esc</code> cancels any running answer (the late reply is discarded), <code>Ctrl+C</code> never quits on you, and <code>/btw</code> side questions run alongside the main task.</dd></div>
-        <div class="feat"><dt>Memory</dt><dd>Say “remember that …” in chat, or use <code>/memory</code>: facts persist in your config and are sent to the AI on future requests.</dd></div>
-        <div class="feat"><dt>Themes &amp; a watching cat</dt><dd>Eleven themes (mono by default), a centered white cat that reads your typing and watches the AI work, and a factory reset guarded by a secret that never touches the config file.</dd></div>
-      </dl>
-    </section>
-    <section class="section" id="install" aria-label="Install">
-      <h2>Install &amp; first run</h2>
-      <p class="lead">One command installs CatCode, puts <code>catcode</code> on your
-        PATH, and plants the factory-reset secret:</p>
-      <pre class="block"><code><span class="dim"># Windows (PowerShell)</span>
-irm https://raw.githubusercontent.com/Me-xd-lol/catcode/main/setup.ps1 | iex
-
-<span class="dim"># Linux / macOS</span>
-curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh</code></pre>
       <p style="color:var(--dim)">Then open a <b>new</b> terminal, <code>cd</code> to any project
-        folder, and type <code>catcode</code>, just like opencode. Prefer a manual
-        download? The <a href="#download" data-scroll-link="download">Download tab</a> has per-OS binaries.</p>
+        folder, and type <code>catcode</code>, just like opencode.</p>
+      <h3>Download the binary directly</h3>
+      <p style="color:var(--dim)">No installer, no account. Download the file for your
+        platform, make it executable (Linux/macOS), and run it in a terminal.</p>
+      <table>
+        <thead><tr><th scope="col">Platform</th><th scope="col">File</th><th scope="col" style="width:11rem">Download</th></tr></thead>
+        <tbody>
+          <tr id="dl-win">
+            <td>Windows (x86_64)<span class="you-os">Your OS</span></td>
+            <td><span class="fname">catcode-windows-x86_64.exe</span><br><span style="color:var(--dim);font-size:.88rem">Run it in any terminal: PowerShell, Windows Terminal, or cmd.</span></td>
+            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-windows-x86_64.exe">Download</a></td>
+          </tr>
+          <tr id="dl-linux">
+            <td>Linux (x86_64)<span class="you-os">Your OS</span></td>
+            <td><span class="fname">catcode-linux-x86_64</span><br><span style="color:var(--dim);font-size:.88rem">Install to <code>~/.local/bin</code>. Manual steps below.</span></td>
+            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-linux-x86_64">Download</a></td>
+          </tr>
+          <tr id="dl-mac">
+            <td>macOS (Apple Silicon)<span class="you-os">Your OS</span></td>
+            <td><span class="fname">catcode-macos-arm64</span><br><span style="color:var(--dim);font-size:.88rem"><code>chmod +x catcode-macos-arm64</code>, then run it.</span></td>
+            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-macos-arm64">Download</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>First run</h3>
       <div class="steps">
         <div class="step">
           <h3>Get the binary</h3>
-          <p>Download the file for your platform from the
-             <a href="#download" data-scroll-link="download">Download tab</a>, or build from source below.</p>
+          <p>Use the one-command installer above, download the file for your
+             platform from the table, or build from source below.</p>
         </div>
         <div class="step">
           <h3>Run it</h3>
@@ -155,7 +126,8 @@ curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh |
           <h3>Connect a provider</h3>
           <p>First launch opens setup: choose a provider with Tab, paste your
              API key (masked), confirm base URL and model, press Enter.
-             Reopen any time with <code>/keys</code>.</p>
+             Reopen any time with <code>/keys</code>. The model picker loads your
+             provider's real model list.</p>
         </div>
         <div class="step">
           <h3>Just type</h3>
@@ -187,13 +159,30 @@ EOF</code></pre>
         The <code>/erase</code> reset secret works the same way as on Windows:
         export any 24-alphanumeric-character variable whose value is exactly 4 digits.</p>
       <h3>Build from source</h3>
-      <p style="color:var(--dim)">Requires a stable Rust toolchain.</p>
+      <p style="color:var(--dim)">Requires a stable Rust toolchain. Prefer an older
+        version? See <a href="https://github.com/Me-xd-lol/catcode/releases">all releases</a>.</p>
       <pre class="block"><code>git clone https://github.com/Me-xd-lol/catcode.git
 cd catcode
 cargo build --release
 <span class="dim"># run target/release/catcode (Windows: .\target\release\catcode.exe)</span></code></pre>
       <p style="color:var(--dim)">Config is stored in <code>~/.catcode/config.toml</code>:
         treat it like a secret, since API keys live there in plaintext.</p>
+    </section>
+
+    <section class="section" id="features" aria-label="Features">
+      <h2>Features</h2>
+      <p class="lead">Everything below works today, in one static binary with no account and no telemetry.</p>
+      <dl>
+        <div class="feat"><dt><code>/build</code> that builds</dt><dd>Describe an app; CatCode improves the prompt, has the AI emit real files, writes them to disk, runs <code>cargo build</code>, and shows the actual verification output in chat.</dd></div>
+        <div class="feat"><dt>Every provider, plus yours</dt><dd>OpenAI, Anthropic, OpenRouter, Google, Meta, Mistral, DeepSeek, xAI, Alibaba built in, plus unlimited custom OpenAI-compatible providers via <code>/customadd</code>, each with its own key, URL, and model. The model picker loads your account's real model list from the provider.</dd></div>
+        <div class="feat"><dt>Undo with <code>/rewind</code></dt><dd>Every build snapshots overwritten files first. One command deletes what was created and restores what was replaced.</dd></div>
+        <div class="feat"><dt>Agents &amp; skills</dt><dd>Markdown profiles in <code>AGENTS/</code> and <code>SKILLS/</code>: instruction bundles with model/effort overrides, toggled live and injected into every request.</dd></div>
+        <div class="feat"><dt>MCP tools</dt><dd>Connect Model Context Protocol servers over stdio; their tools become model-callable functions mid-conversation, executed locally in a bounded loop.</dd></div>
+        <div class="feat"><dt>Tabs that name themselves</dt><dd>Multiple chats with clickable tabs, AI-generated titles, <code>/fork</code> branching, and <code>Ctrl+Esc</code> to close.</dd></div>
+        <div class="feat"><dt>Cancellable, always</dt><dd><code>Esc</code> cancels any running answer (the late reply is discarded), <code>Ctrl+C</code> never quits on you, and <code>/btw</code> side questions run alongside the main task.</dd></div>
+        <div class="feat"><dt>Memory</dt><dd>Say “remember that …” in chat, or use <code>/memory</code>: facts persist in your config and are sent to the AI on future requests.</dd></div>
+        <div class="feat"><dt>Themes &amp; a watching cat</dt><dd>Eleven themes (mono by default), a centered white cat that reads your typing and watches the AI work, and a factory reset guarded by a secret that never touches the config file.</dd></div>
+      </dl>
     </section>
 
     <section class="section" id="commands" aria-label="Commands">
@@ -209,7 +198,7 @@ cargo build --release
           <tr><td><code>/theme</code></td><td>Eleven themes: midnight, dracula, solar, amber, forest, mono (default), ocean, crimson, violet, ember, arctic</td></tr>
           <tr><td><code>/cd [path]</code></td><td>Change working directory (folder completion; <code>OK</code> confirms)</td></tr>
           <tr><td><code>/keys</code>, <code>/settings</code></td><td>API setup / settings hub</td></tr>
-          <tr><td><code>/customadd &lt;name&gt; [url]</code></td><td>Add a custom provider with its own key, URL, and model</td></tr>
+          <tr><td><code>/customadd &lt;name&gt; [base_url]</code></td><td>Add a custom provider with its own key, URL, and model</td></tr>
           <tr><td><code>/agents</code>, <code>/skills</code></td><td>Manage agent profiles and knowledge skills</td></tr>
           <tr><td><code>/mcp …</code></td><td>MCP servers: add, remove, list, tools</td></tr>
           <tr><td><code>/build &lt;idea&gt;</code></td><td>Improve the prompt, then build the app for real</td></tr>
@@ -273,13 +262,13 @@ cargo build --release
       <span>CatCode CLI · MIT License</span>
       <span>
         <a href="#overview" data-scroll-link="overview">Home</a>
-        <a href="#download" data-scroll-link="download">Download</a>
+        <a href="#quickstart" data-scroll-link="quickstart">Quick Start</a>
         <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
       </span>
     </footer>
 
 
   </main>
-<script src="assets/site.js?v=3"></script>
+<script src="assets/site.js?v=4"></script>
 </body>
 </html>

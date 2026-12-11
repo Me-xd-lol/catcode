@@ -144,8 +144,27 @@
   }
 
   var initialSection = (location.hash || "").replace("#", "");
+  // Old Download/Install deep links land on the merged Quick Start section.
+  var sectionAliases = { download: "quickstart", install: "quickstart" };
+  var aliasTarget = sectionAliases[initialSection] || null;
+  if (aliasTarget) initialSection = aliasTarget;
   if (sectionsById[initialSection]) currentSection = initialSection;
   setActive(currentSection);
+  if (sectionsById[initialSection]) {
+    // A deep link (or alias) to any section: scroll there under scrollspy
+    // lock, now and again on load. Without this the observer fires at
+    // scroll position 0 before the browser fragment jump and overrides
+    // the hash, sending the jump to the wrong section.
+    var applyInitialScroll = function () {
+      spyLock = currentSection;
+      if (spyLockTimer) clearTimeout(spyLockTimer);
+      spyLockTimer = setTimeout(unlockSpy, 1800);
+      sectionsById[currentSection].scrollIntoView({ behavior: "auto" });
+      setActive(currentSection);
+    };
+    applyInitialScroll();
+    window.addEventListener("load", applyInitialScroll);
+  }
   window.addEventListener("resize", function () { moveIndicator(true); });
   window.addEventListener("load", function () { moveIndicator(false); });
   if (document.fonts && document.fonts.ready) {
@@ -179,7 +198,7 @@
       b.addEventListener("click", function () {
         dlMenu.hidden = true;
         dlCaret.setAttribute("aria-expanded", "false");
-        goToSection("download");
+        goToSection("quickstart");
         flashCmd(b.dataset.os);
       });
     });
