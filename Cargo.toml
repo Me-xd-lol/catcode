@@ -3,6 +3,12 @@ name = "catcode-cli"
 version = "1.0.0"
 edition = "2024"
 
+# The shipped binary is just `catcode`, so it can be launched from any
+# folder by typing `catcode` (like opencode), once installed on PATH.
+[[bin]]
+name = "catcode"
+path = "src/main.rs"
+
 [dependencies]
 ratatui = "0.29"
 crossterm = "0.28"

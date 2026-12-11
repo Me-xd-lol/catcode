@@ -14,6 +14,26 @@ skills, MCP tools, themes, chat tabs, persistent memory, and a
 
 ## Install
 
+**One-command install (recommended):**
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/Me-xd-lol/catcode/main/setup.ps1 | iex
+```
+
+```bash
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh
+```
+
+This downloads the release binary, puts `catcode` on your PATH, and
+plants the factory-reset secret (see Quick start step 5). Open a new
+terminal afterwards, `cd` to any project folder, and just type:
+
+```bash
+catcode
+```
+
 **From a release binary:** grab the asset for your OS
 (`catcode-windows-x86_64.exe`, `catcode-linux-x86_64`, or
 `catcode-macos-arm64`) from the GitHub Releases page.
@@ -24,13 +44,18 @@ skills, MCP tools, themes, chat tabs, persistent memory, and a
 git clone https://github.com/Me-xd-lol/catcode.git
 cd catcode
 cargo build --release
-./target/release/catcode-cli   # Windows: .\target\release\catcode-cli.exe
+./target/release/catcode   # Windows: .\target\release\catcode.exe
 ```
 
 > Windows GNU-toolchain note: `Cargo.lock` pins `parking_lot 0.12.4`,
 > `parking_lot_core 0.9.11`, `native-tls 0.2.11`, and `schannel 0.1.21`
 > because newer releases need MinGW `dlltool`. Don't run a plain
 > `cargo update` on that toolchain.
+
+**Linux binary:** `chmod +x catcode-linux-x86_64`, move it to
+`~/.local/bin/catcode`, and run `catcode`. An optional desktop
+launcher uses `icons/icon-app.png` — see the Install section of
+the website/README for the `.desktop` snippet.
 
 ## Quick start (new users)
 
@@ -112,7 +137,8 @@ completion for names *and* arguments.
 
 `/erase` wipes your config and returns you to first-time setup. It
 is guarded by a secret code that is **not** stored in the config.
-On Windows, plant it once with the included script:
+The one-command installer above already plants it. If you installed
+the binary manually, plant it yourself — on Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup.ps1

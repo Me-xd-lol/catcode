@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands — CatCode CLI</title>
+<meta name="description" content="Slash commands and keyboard shortcuts for CatCode CLI.">
+<link rel="icon" type="image/png" href="assets/icon-app.png">
+<link rel="apple-touch-icon" href="assets/icon-app.png">
+<meta name="theme-color" content="#120e24">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><img class="brand-icon" src="assets/icon-app.png" alt="" width="34" height="34"> CatCode CLI</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="features.html">Features</a>
+      <a href="install.html">Install</a>
+      <a href="commands.html" aria-current="page">Commands</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
+      <a class="nav-cta" id="nav-dl" href="download.html">Download</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <nav class="tabs" role="tablist" aria-orientation="vertical" aria-label="Documentation sections">
+      <div class="tab-label">Documentation</div>
+      <a class="tab-btn" role="tab" href="index.html" aria-selected="false">Home</a>
+      <a class="tab-btn" role="tab" href="download.html" aria-selected="false">Download</a>
+      <a class="tab-btn" role="tab" href="features.html" aria-selected="false">Features</a>
+      <a class="tab-btn" role="tab" href="install.html" aria-selected="false">Install &amp; first run</a>
+      <a class="tab-btn" role="tab" href="commands.html" aria-selected="true" aria-current="page">Commands</a>
+      <a class="tab-btn" role="tab" href="faq.html" aria-selected="false">FAQ</a>
+      <div class="meta">Version 1.0.0<br>MIT License</div>
+    </nav>
+  </aside>
+
+  <main>
+    <section class="panel" role="tabpanel" aria-labelledby="tab-commands">
+      <h1>Commands &amp; keys</h1>
+      <p class="lead">Type <code>/</code> in the prompt for live completion —
+        command names first, then arguments (folders for <code>/cd</code>,
+        themes for <code>/theme</code>, levels for <code>/effort</code>…).</p>
+      <table>
+        <thead><tr><th style="width:19rem">Command / key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>/model</code>, <code>Ctrl+K</code></td><td>Model picker, or set directly with <code>/model &lt;name&gt;</code></td></tr>
+          <tr><td><code>/effort</code></td><td>Reasoning effort: low, medium, high, xhigh, max</td></tr>
+          <tr><td><code>/theme</code></td><td>Six themes: midnight, dracula, solar, amber, forest, mono</td></tr>
+          <tr><td><code>/cd [path]</code></td><td>Change working directory (folder completion; <code>OK</code> confirms)</td></tr>
+          <tr><td><code>/keys</code>, <code>/settings</code></td><td>API setup / settings hub</td></tr>
+          <tr><td><code>/customadd &lt;name&gt; [url]</code></td><td>Add a custom provider with its own key, URL, and model</td></tr>
+          <tr><td><code>/agents</code>, <code>/skills</code></td><td>Manage agent profiles and knowledge skills</td></tr>
+          <tr><td><code>/mcp …</code></td><td>MCP servers: add, remove, list, tools</td></tr>
+          <tr><td><code>/build &lt;idea&gt;</code></td><td>Improve the prompt, then build the app for real</td></tr>
+          <tr><td><code>/btw &lt;question&gt;</code></td><td>Side question while the AI is working</td></tr>
+          <tr><td><code>/new</code>, <code>/fork</code></td><td>New chat tab / branch the current chat</td></tr>
+          <tr><td><code>/memory …</code></td><td>List, add, forget, clear, or toggle persistent memory</td></tr>
+          <tr><td><code>/rewind</code></td><td>Undo the last <code>/build</code> from its snapshot</td></tr>
+          <tr><td><code>/focus</code></td><td>Toggle distraction-free mode (hides the mascot)</td></tr>
+          <tr><td><code>/erase</code></td><td>Factory reset (environment-secret code + confirmation)</td></tr>
+          <tr><td><code>/clear</code>, <code>/help</code>, <code>/quit</code></td><td>Clear chat, list commands, exit</td></tr>
+          <tr><td><code>Esc</code></td><td>Cancel a running answer (or clear the input when idle)</td></tr>
+          <tr><td><code>Ctrl+T</code>, <code>Tab</code>/<code>Shift+Tab</code>, <code>Shift+←/→</code></td><td>New tab / cycle tabs (click tabs or their ✕ to close)</td></tr>
+          <tr><td><code>↑</code> / <code>↓</code> history</td><td>Recall submitted prompts and commands</td></tr>
+          <tr><td><code>PgUp</code>/<code>PgDn</code>, mouse wheel</td><td>Scroll the chat</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <footer>
+      <span>CatCode CLI · MIT License</span>
+      <span>
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
+      </span>
+    </footer>
+  </main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

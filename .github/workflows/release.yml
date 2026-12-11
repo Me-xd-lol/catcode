@@ -18,13 +18,13 @@ jobs:
         include:
           - os: windows-latest
             label: windows-x86_64
-            bin: catcode-cli.exe
+            bin: catcode.exe
           - os: ubuntu-latest
             label: linux-x86_64
-            bin: catcode-cli
+            bin: catcode
           - os: macos-latest
             label: macos-arm64
-            bin: catcode-cli
+            bin: catcode
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

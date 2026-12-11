@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ — CatCode CLI</title>
+<meta name="description" content="API key storage, cancelling answers, providers, the factory-reset secret, and offline builds.">
+<link rel="icon" type="image/png" href="assets/icon-app.png">
+<link rel="apple-touch-icon" href="assets/icon-app.png">
+<meta name="theme-color" content="#120e24">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><img class="brand-icon" src="assets/icon-app.png" alt="" width="34" height="34"> CatCode CLI</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="features.html">Features</a>
+      <a href="install.html">Install</a>
+      <a href="commands.html">Commands</a>
+      <a href="faq.html" aria-current="page">FAQ</a>
+      <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
+      <a class="nav-cta" id="nav-dl" href="download.html">Download</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <nav class="tabs" role="tablist" aria-orientation="vertical" aria-label="Documentation sections">
+      <div class="tab-label">Documentation</div>
+      <a class="tab-btn" role="tab" href="index.html" aria-selected="false">Home</a>
+      <a class="tab-btn" role="tab" href="download.html" aria-selected="false">Download</a>
+      <a class="tab-btn" role="tab" href="features.html" aria-selected="false">Features</a>
+      <a class="tab-btn" role="tab" href="install.html" aria-selected="false">Install &amp; first run</a>
+      <a class="tab-btn" role="tab" href="commands.html" aria-selected="false">Commands</a>
+      <a class="tab-btn" role="tab" href="faq.html" aria-selected="true" aria-current="page">FAQ</a>
+      <div class="meta">Version 1.0.0<br>MIT License</div>
+    </nav>
+  </aside>
+
+  <main>
+    <section class="panel" role="tabpanel" aria-labelledby="tab-faq">
+      <h1>FAQ</h1>
+      <details>
+        <summary>Where are my API keys stored?</summary>
+        <p>In <code>~/.catcode/config.toml</code> on your machine, in plaintext —
+           the same tradeoff every local CLI makes. Don't commit that file,
+           and rotate keys if it ever leaks. The status bar never shows keys.</p>
+      </details>
+      <details>
+        <summary>Can I cancel a running answer?</summary>
+        <p>Yes — press <code>Esc</code> while it thinks. The late reply is discarded
+           instead of landing in your chat. <code>Ctrl+C</code> won't quit the app,
+           so copying text from the terminal stays safe; use <code>Ctrl+Q</code> to exit.</p>
+      </details>
+      <details>
+        <summary>What providers work?</summary>
+        <p>OpenAI, Anthropic, OpenRouter, Google (Gemini), Meta (Llama API),
+           Mistral, DeepSeek, xAI, and Alibaba (Qwen) out of the box — plus
+           unlimited custom OpenAI-compatible endpoints via <code>/customadd</code>.
+           Switch or add them any time with <code>/keys</code>.</p>
+      </details>
+      <details>
+        <summary>How does the factory reset secret work?</summary>
+        <p><code>/erase</code> wipes your config back to first-time setup, but only
+           after you enter a 4-digit code that lives in a randomly-named
+           environment variable on your machine — never in the config file.
+           Run <code>setup.ps1</code> once (Windows) to plant it; the script shows
+           the variable name only, never the code.</p>
+      </details>
+      <details>
+        <summary>Does it work offline or from source?</summary>
+        <p>It needs your provider's API over HTTPS to chat, but builds fully
+           offline from source with <code>cargo build --release</code> once
+           dependencies are fetched. Local OpenAI-compatible servers
+           (Ollama, LM Studio) work as custom providers too.</p>
+      </details>
+    </section>
+    <footer>
+      <span>CatCode CLI · MIT License</span>
+      <span>
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
+      </span>
+    </footer>
+  </main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
