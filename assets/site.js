@@ -24,13 +24,15 @@
       if (eyes.textContent === "o.o") eyes.textContent = "-.-";
       else if (eyes.textContent === "-.-") eyes.textContent = "o.o";
     }, 3400);
-    var cat = eyes.closest(".cat") || eyes.closest(".term-cat");
+    var cat = eyes.closest(".ts-cat");
     if (cat) {
       cat.addEventListener("mouseenter", function () { eyes.textContent = ">.<"; });
       cat.addEventListener("mouseleave", function () { eyes.textContent = "o.o"; });
     }
   }
-  // Single-page sections: sidebar links switch panels (CSS animates the swap).
+  // Single-page sections: tab links switch panels (CSS animates the swap).
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var scrollBehavior = reduceMotion ? "auto" : "smooth";
   var navLinks = document.querySelectorAll("[data-panel-link]");
   var panelsById = {};
   document.querySelectorAll(".panel").forEach(function (p) { panelsById[p.id] = p; });
@@ -47,13 +49,13 @@
       else a.removeAttribute("aria-current");
     });
     if (history.replaceState) history.replaceState(null, "", "#" + name);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior });
   }
   function flashCmd(osKey) {
     var el = document.getElementById("cmd-" + osKey);
     if (!el) return;
     setTimeout(function () {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.scrollIntoView({ behavior: scrollBehavior, block: "center" });
       el.classList.add("flash");
       setTimeout(function () { el.classList.remove("flash"); }, 1800);
     }, 60);
@@ -82,6 +84,13 @@
       if (!dlMenu.hidden && !dlMenu.contains(e.target)) {
         dlMenu.hidden = true;
         dlCaret.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !dlMenu.hidden) {
+        dlMenu.hidden = true;
+        dlCaret.setAttribute("aria-expanded", "false");
+        dlCaret.focus();
       }
     });
     dlMenu.querySelectorAll("[data-os]").forEach(function (b) {

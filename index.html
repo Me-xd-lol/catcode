@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CatCode CLI — a tiny terminal coding agent</title>
+<title>CatCode CLI: a tiny terminal coding agent</title>
 <meta name="description" content="CatCode CLI is a full-screen terminal coding agent in Rust: many providers, agents, skills, MCP tools, themes, chat tabs, memory, and a /build mode that actually writes your app.">
 <link rel="icon" type="image/png" href="assets/icon-nbg.png">
 <link rel="apple-touch-icon" href="assets/icon-nbg.png">
 <meta name="theme-color" content="#050505">
 <link rel="stylesheet" href="assets/site.css">
+<noscript><style>.panel[hidden] { display: block; }</style></noscript>
 </head>
 <body>
 <header class="topbar">
@@ -30,9 +31,8 @@
 <main class="landing">
     <section class="panel" id="panel-overview" aria-label="Overview">
       <div class="hero-center">
-        <p class="eyebrow">✦ Preview</p>
         <h1 class="hero-title">CatCode CLI<br><span class="dim2">Ready to use. Right now.</span></h1>
-        <p class="hero-sub">Everyday coding, scripts, or your own agents — it starts here.<br>Open source, no account, no background server. One static binary.</p>
+        <p class="hero-sub">Everyday coding, scripts, or your own agents: it starts here.<br>Open source, no account, no background server. One static binary.</p>
         <div class="hero-cta">
           <span class="dl-split">
             <a class="btn" id="hero-dl" href="#download" data-panel-link="download">Download CatCode</a><button class="btn dl-caret" id="hero-dl-caret" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose platform">▾</button>
@@ -45,39 +45,37 @@
           <a class="btn secondary" href="https://github.com/Me-xd-lol/catcode">View source on GitHub</a>
         </div>
       </div>
-      <div class="term hero-term" aria-hidden="true">
-        <div class="term-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#facc15"></span><span class="dot" style="background:#4ade80"></span><span style="margin-left:.5rem">catcode — ~/projects/todo</span></div>
-        <div class="term-body">
+      <div class="transcript">
+        <div class="ts-label">Example session</div>
+        <div class="ts-body">
           <div class="hd"><span><span class="acc">◆</span> <b>CatCode CLI</b> <span class="dim">· deepseek-chat</span></span><span>◆ high</span></div>
-          <div class="sep">──────────────────────────────────────────────────────────────</div>
-          <div class="term-cat"> /\__/\ 
+          <div class="ts-cat"> /\__/\ 
 ( <span id="cat-eyes">o.o</span> )
   > ^ &lt;</div>
           <div><span class="usr"><b>›</b></span> /build a CLI todo app in Rust that saves tasks to json</div>
-          <div><span class="acc">◆</span> Created src/main.rs <span class="dim">(4,120 bytes)</span></div>
-          <div><span class="acc">◆</span> Created Cargo.toml <span class="dim">(212 bytes)</span></div>
-          <div class="dim">· Verification — cargo build <span class="grn">OK</span></div>
-          <div class="term-input">› type a prompt… <span class="caret"></span></div>
+          <div><span class="acc">◆</span> Created src/main.rs</div>
+          <div><span class="acc">◆</span> Created Cargo.toml</div>
+          <div class="dim">· Verification: cargo build <span class="grn">OK</span></div>
+          <div class="ts-input">› type a prompt… <span class="caret"></span></div>
         </div>
       </div>
-      <!-- highlights removed: the hero + preview carry the page -->
     </section>
     <section class="panel" id="panel-download" aria-label="Download" hidden>
-      <h1>Download</h1>
-      <p class="lead">CatCode CLI v1.0.3 binaries. No installer, no account —
-        download the file for your platform, make it executable
+      <h2>Download</h2>
+      <p class="lead">CatCode CLI v1.0.3 binaries. No installer, no account.
+        Download the file for your platform, make it executable
         (Linux/macOS), and run it in a terminal.</p>
       <table>
-        <thead><tr><th>Platform</th><th>File</th><th style="width:11rem">Download</th></tr></thead>
+        <thead><tr><th scope="col">Platform</th><th scope="col">File</th><th scope="col" style="width:11rem">Download</th></tr></thead>
         <tbody>
           <tr id="dl-win">
             <td>Windows (x86_64)<span class="you-os">Your OS</span></td>
-            <td><span class="fname">catcode-windows-x86_64.exe</span><br><span style="color:var(--dim);font-size:.88rem">Run it in any terminal — PowerShell, Windows Terminal, or cmd.</span></td>
+            <td><span class="fname">catcode-windows-x86_64.exe</span><br><span style="color:var(--dim);font-size:.88rem">Run it in any terminal: PowerShell, Windows Terminal, or cmd.</span></td>
             <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.3/catcode-windows-x86_64.exe">Download</a></td>
           </tr>
           <tr id="dl-linux">
             <td>Linux (x86_64)<span class="you-os">Your OS</span></td>
-            <td><span class="fname">catcode-linux-x86_64</span><br><span style="color:var(--dim);font-size:.88rem">Install to <code>~/.local/bin</code> — full steps in the Install tab.</span></td>
+            <td><span class="fname">catcode-linux-x86_64</span><br><span style="color:var(--dim);font-size:.88rem">Install to <code>~/.local/bin</code>. Full steps in the Install tab.</span></td>
             <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.3/catcode-linux-x86_64">Download</a></td>
           </tr>
           <tr id="dl-mac">
@@ -101,7 +99,7 @@
         <pre class="block"><code>curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh</code></pre>
       </div>
       <h3>After downloading</h3>
-      <p style="color:var(--dim)">First launch opens provider setup — paste an API key,
+      <p style="color:var(--dim)">First launch opens provider setup: paste an API key,
         confirm the model, press Enter. Or use the one-command installer, which also
         puts <code>catcode</code> on your PATH (see the Install tab).</p>
       <p style="color:var(--dim)">Prefer source or an older version? See
@@ -109,22 +107,22 @@
     </section>
 
     <section class="panel" id="panel-features" aria-label="Features" hidden>
-      <h1>Features</h1>
+      <h2>Features</h2>
       <p class="lead">Everything below works today, in one static binary with no account and no telemetry.</p>
       <dl>
-        <div class="feat"><dt>Every provider, plus yours</dt><dd>OpenAI, Anthropic, OpenRouter, Google, Meta, Mistral, DeepSeek, xAI, Alibaba built in — and unlimited custom OpenAI-compatible providers via <code>/customadd</code>, each with its own key, URL, and model.</dd></div>
         <div class="feat"><dt><code>/build</code> that builds</dt><dd>Describe an app; CatCode improves the prompt, has the AI emit real files, writes them to disk, runs <code>cargo build</code>, and shows the actual verification output in chat.</dd></div>
+        <div class="feat"><dt>Every provider, plus yours</dt><dd>OpenAI, Anthropic, OpenRouter, Google, Meta, Mistral, DeepSeek, xAI, Alibaba built in, plus unlimited custom OpenAI-compatible providers via <code>/customadd</code>, each with its own key, URL, and model. The model picker loads your account's real model list from the provider.</dd></div>
         <div class="feat"><dt>Undo with <code>/rewind</code></dt><dd>Every build snapshots overwritten files first. One command deletes what was created and restores what was replaced.</dd></div>
-        <div class="feat"><dt>Agents &amp; skills</dt><dd>Markdown profiles in <code>AGENTS/</code> and <code>SKILLS/</code> — instruction bundles with model/effort overrides, toggled live and injected into every request.</dd></div>
+        <div class="feat"><dt>Agents &amp; skills</dt><dd>Markdown profiles in <code>AGENTS/</code> and <code>SKILLS/</code>: instruction bundles with model/effort overrides, toggled live and injected into every request.</dd></div>
         <div class="feat"><dt>MCP tools</dt><dd>Connect Model Context Protocol servers over stdio; their tools become model-callable functions mid-conversation, executed locally in a bounded loop.</dd></div>
         <div class="feat"><dt>Tabs that name themselves</dt><dd>Multiple chats with clickable tabs, AI-generated titles, <code>/fork</code> branching, and <code>Ctrl+Esc</code> to close.</dd></div>
         <div class="feat"><dt>Cancellable, always</dt><dd><code>Esc</code> cancels any running answer (the late reply is discarded), <code>Ctrl+C</code> never quits on you, and <code>/btw</code> side questions run alongside the main task.</dd></div>
-        <div class="feat"><dt>Memory</dt><dd>Say “remember that …” in chat, or use <code>/memory</code> — facts persist in your config and are sent to the AI on future requests.</dd></div>
+        <div class="feat"><dt>Memory</dt><dd>Say “remember that …” in chat, or use <code>/memory</code>: facts persist in your config and are sent to the AI on future requests.</dd></div>
         <div class="feat"><dt>Themes &amp; a watching cat</dt><dd>Six themes, a centered white cat that reads your typing and watches the AI work, and a factory reset guarded by a secret that never touches the config file.</dd></div>
       </dl>
     </section>
     <section class="panel" id="panel-install" aria-label="Install" hidden>
-      <h1>Install &amp; first run</h1>
+      <h2>Install &amp; first run</h2>
       <p class="lead">One command installs CatCode, puts <code>catcode</code> on your
         PATH, and plants the factory-reset secret:</p>
       <pre class="block"><code><span class="dim"># Windows (PowerShell)</span>
@@ -133,34 +131,34 @@ irm https://raw.githubusercontent.com/Me-xd-lol/catcode/main/setup.ps1 | iex
 <span class="dim"># Linux / macOS</span>
 curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh</code></pre>
       <p style="color:var(--dim)">Then open a <b>new</b> terminal, <code>cd</code> to any project
-        folder, and type <code>catcode</code> — just like opencode. Prefer a manual
+        folder, and type <code>catcode</code>, just like opencode. Prefer a manual
         download? The <a href="#download" data-panel-link="download">Download tab</a> has per-OS binaries.</p>
       <div class="steps">
         <div class="step">
-          <h3>1. Get the binary</h3>
+          <h3>Get the binary</h3>
           <p>Download the file for your platform from the
              <a href="#download" data-panel-link="download">Download tab</a>, or build from source below.</p>
         </div>
         <div class="step">
-          <h3>2. Run it</h3>
+          <h3>Run it</h3>
           <p>Windows: the installer registers a <code>catcode</code> command via a .cmd shim,
              or run <code>.\catcode-windows-x86_64.exe</code> directly.
              Linux/macOS: <code>chmod +x</code> the file, then <code>./&lt;file&gt;</code>.</p>
         </div>
         <div class="step">
-          <h3>3. Connect a provider</h3>
+          <h3>Connect a provider</h3>
           <p>First launch opens setup: choose a provider with Tab, paste your
              API key (masked), confirm base URL and model, press Enter.
              Reopen any time with <code>/keys</code>.</p>
         </div>
         <div class="step">
-          <h3>4. Just type</h3>
+          <h3>Just type</h3>
           <p>Type a prompt and press Enter. Type <code>/</code> for the command
-             list — names and arguments complete with Tab and arrows.</p>
+             list: names and arguments complete with Tab and arrows.</p>
         </div>
       </div>
-      <h2>Linux</h2>
-      <p style="color:var(--dim)">The Linux build is a single static binary — no installer,
+      <h3>Linux</h3>
+      <p style="color:var(--dim)">The Linux build is a single static binary, no installer,
         no dependencies beyond a terminal. Install it onto your <code>PATH</code>:</p>
       <pre class="block"><code>chmod +x catcode-linux-x86_64
 mkdir -p ~/.local/bin
@@ -182,25 +180,25 @@ EOF</code></pre>
         agents in <code>~/.catcode/agents/</code>, skills in <code>~/.catcode/skills/</code>.
         The <code>/erase</code> reset secret works the same way as on Windows:
         export any 24-alphanumeric-character variable whose value is exactly 4 digits.</p>
-      <h2>Build from source</h2>
+      <h3>Build from source</h3>
       <p style="color:var(--dim)">Requires a stable Rust toolchain.</p>
       <pre class="block"><code>git clone https://github.com/Me-xd-lol/catcode.git
 cd catcode
 cargo build --release
 <span class="dim"># run target/release/catcode (Windows: .\target\release\catcode.exe)</span></code></pre>
-      <p style="color:var(--dim)">Config is stored in <code>~/.catcode/config.toml</code> —
+      <p style="color:var(--dim)">Config is stored in <code>~/.catcode/config.toml</code>:
         treat it like a secret, since API keys live there in plaintext.</p>
     </section>
 
     <section class="panel" id="panel-commands" aria-label="Commands" hidden>
-      <h1>Commands &amp; keys</h1>
-      <p class="lead">Type <code>/</code> in the prompt for live completion —
+      <h2>Commands &amp; keys</h2>
+      <p class="lead">Type <code>/</code> in the prompt for live completion:
         command names first, then arguments (folders for <code>/cd</code>,
         themes for <code>/theme</code>, levels for <code>/effort</code>…).</p>
       <table>
-        <thead><tr><th style="width:19rem">Command / key</th><th>Action</th></tr></thead>
+        <thead><tr><th scope="col" style="width:19rem">Command / key</th><th scope="col">Action</th></tr></thead>
         <tbody>
-          <tr><td><code>/model</code>, <code>Ctrl+K</code></td><td>Model picker, or set directly with <code>/model &lt;name&gt;</code></td></tr>
+          <tr><td><code>/model</code>, <code>Ctrl+K</code></td><td>Model picker with your provider's real model list, or set directly with <code>/model &lt;name&gt;</code></td></tr>
           <tr><td><code>/effort</code></td><td>Reasoning effort: low, medium, high, xhigh, max</td></tr>
           <tr><td><code>/theme</code></td><td>Six themes: midnight, dracula, solar, amber, forest, mono</td></tr>
           <tr><td><code>/cd [path]</code></td><td>Change working directory (folder completion; <code>OK</code> confirms)</td></tr>
@@ -215,6 +213,7 @@ cargo build --release
           <tr><td><code>/rewind</code></td><td>Undo the last <code>/build</code> from its snapshot</td></tr>
           <tr><td><code>/focus</code></td><td>Toggle distraction-free mode (hides the mascot)</td></tr>
           <tr><td><code>/erase</code></td><td>Factory reset (environment-secret code + confirmation)</td></tr>
+          <tr><td><code>F2</code></td><td>Toggle mouse capture. Off lets you select text and copy with Ctrl+C in the terminal</td></tr>
           <tr><td><code>/clear</code>, <code>/help</code>, <code>/quit</code></td><td>Clear chat, list commands, exit</td></tr>
           <tr><td><code>Esc</code></td><td>Cancel a running answer (or clear the input when idle)</td></tr>
           <tr><td><code>Ctrl+T</code>, <code>Tab</code>/<code>Shift+Tab</code>, <code>Shift+←/→</code></td><td>New tab / cycle tabs (click tabs or their ✕ to close)</td></tr>
@@ -225,23 +224,23 @@ cargo build --release
     </section>
 
     <section class="panel" id="panel-faq" aria-label="FAQ" hidden>
-      <h1>FAQ</h1>
+      <h2>FAQ</h2>
       <details>
         <summary>Where are my API keys stored?</summary>
-        <p>In <code>~/.catcode/config.toml</code> on your machine, in plaintext —
-           the same tradeoff every local CLI makes. Don't commit that file,
+        <p>In <code>~/.catcode/config.toml</code> on your machine, in plaintext.
+           That is the tradeoff every local CLI makes. Don't commit that file,
            and rotate keys if it ever leaks. The status bar never shows keys.</p>
       </details>
       <details>
         <summary>Can I cancel a running answer?</summary>
-        <p>Yes — press <code>Esc</code> while it thinks. The late reply is discarded
+        <p>Yes. Press <code>Esc</code> while it thinks. The late reply is discarded
            instead of landing in your chat. <code>Ctrl+C</code> won't quit the app,
            so copying text from the terminal stays safe; use <code>Ctrl+Q</code> to exit.</p>
       </details>
       <details>
         <summary>What providers work?</summary>
         <p>OpenAI, Anthropic, OpenRouter, Google (Gemini), Meta (Llama API),
-           Mistral, DeepSeek, xAI, and Alibaba (Qwen) out of the box — plus
+           Mistral, DeepSeek, xAI, and Alibaba (Qwen) out of the box, plus
            unlimited custom OpenAI-compatible endpoints via <code>/customadd</code>.
            Switch or add them any time with <code>/keys</code>.</p>
       </details>
@@ -249,7 +248,7 @@ cargo build --release
         <summary>How does the factory reset secret work?</summary>
         <p><code>/erase</code> wipes your config back to first-time setup, but only
            after you enter a 4-digit code that lives in a randomly-named
-           environment variable on your machine — never in the config file.
+           environment variable on your machine, never in the config file.
            Run <code>setup.ps1</code> once (Windows) to plant it; the script shows
            the variable name only, never the code.</p>
       </details>
