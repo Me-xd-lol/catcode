@@ -17,7 +17,7 @@
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(840px 520px at 50% -8%, rgba(124, 92, 240, .20), transparent 65%);
-    animation: glowDrift 22s ease-in-out infinite alternate, glowHue 9s ease-in-out infinite alternate;
+    animation: glowDrift 12s ease-in-out infinite alternate, glowHue 5s ease-in-out infinite alternate;
   }
   @keyframes glowHue {
     from { filter: hue-rotate(-35deg); }
@@ -28,9 +28,14 @@
     to { transform: translate3d(1.5%, 1.5%, 0) scale(1.05); }
   }
   .blob { position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(70px); }
-  .blob-a { width: 480px; height: 480px; top: -170px; left: 50%; margin-left: -240px; background-color: rgba(124, 92, 240, .30); animation: blobDriftA 24s ease-in-out infinite alternate, blobColorA 9s ease-in-out infinite alternate; }
-  .blob-b { width: 380px; height: 380px; right: -130px; bottom: -150px; background-color: rgba(99, 102, 241, .22); animation: blobDriftB 28s ease-in-out infinite alternate, blobColorB 11s ease-in-out infinite alternate; }
-  /* Blue to purple and back, smoothly (9-11s traversals, alternate direction). */
+  .blob-a { width: 480px; height: 480px; top: -170px; left: 50%; margin-left: -240px; background-color: rgba(124, 92, 240, .30); animation: blobDriftA 11s ease-in-out infinite alternate, blobColorA 4.5s ease-in-out infinite alternate; }
+  .blob-b { width: 380px; height: 380px; right: -130px; bottom: -150px; background-color: rgba(99, 102, 241, .22); animation: blobDriftB 13s ease-in-out infinite alternate, blobColorB 5.5s ease-in-out infinite alternate; }
+  .blob-c { width: 340px; height: 340px; left: -120px; bottom: 18%; background-color: rgba(59, 130, 246, .20); animation: blobDriftC 12s ease-in-out infinite alternate, blobColorB 5s ease-in-out infinite alternate; }
+  .blob-d { width: 300px; height: 300px; right: 22%; top: -120px; background-color: rgba(147, 51, 234, .22); animation: blobDriftD 10s ease-in-out infinite alternate, blobColorA 4s ease-in-out infinite alternate; }
+  .blob-e { width: 260px; height: 260px; left: 8%; top: 42%; background-color: rgba(99, 102, 241, .18); animation: blobDriftA 14s ease-in-out infinite alternate-reverse, blobColorB 6s ease-in-out infinite alternate; }
+  @keyframes blobDriftC { from { transform: translate3d(0, -18px, 0); } to { transform: translate3d(16px, 20px, 0); } }
+  @keyframes blobDriftD { from { transform: translate3d(-14px, 10px, 0); } to { transform: translate3d(18px, -14px, 0); } }
+  /* Blue to purple and back, smoothly (4-6s traversals, alternate direction). */
   @keyframes blobColorA {
     from { background-color: rgba(59, 130, 246, .30); }
     to { background-color: rgba(147, 51, 234, .34); }
