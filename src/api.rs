@@ -184,6 +184,153 @@ mod tests {
     fn empty_for_unknown_shape() {
         assert!(extract_model_ids(&json!({"nope": []})).is_empty());
     }
+
+    #[test]
+    fn newer_version_detection() {
+        assert!(is_newer_version("1.0.4", "1.0.3"));
+        assert!(is_newer_version("1.1.0", "1.0.9"));
+        assert!(is_newer_version("v2.0.0", "1.9.9"));
+        assert!(!is_newer_version("1.0.3", "1.0.3"));
+        assert!(!is_newer_version("1.0.2", "1.0.3"));
+    }
+}
+
+/// `/update` backend: check GitHub for the latest release and, when newer,
+/// download this platform's asset and replace the running executable.
+/// Progress is reported as `ApiEvent::Local` lines.
+pub fn spawn_update(tx: Sender<ApiEvent>) {
+    std::thread::spawn(move || {
+        let report = |text: String| {
+            let _ = tx.send(ApiEvent::Local(text));
+        };
+        match run_update() {
+            Ok(lines) => {
+                for line in lines {
+                    report(line);
+                }
+            }
+            Err(err) => report(format!("Update failed: {err}")),
+        }
+    });
+}
+
+fn run_update() -> Result<Vec<String>, String> {
+    let mut lines = Vec::new();
+    let agent = build_agent()?;
+    let release: Value = agent
+        .get("https://api.github.com/repos/Me-xd-lol/catcode/releases/latest")
+        .set("User-Agent", "catcode-cli")
+        .set("Accept", "application/vnd.github+json")
+        .timeout(Duration::from_secs(30))
+        .call()
+        .map_err(|e| http_error("https://api.github.com/repos/Me-xd-lol/catcode/releases/latest", e))?
+        .into_json()
+        .map_err(|e| format!("invalid JSON from GitHub releases: {e}"))?;
+    let tag = release
+        .get("tag_name")
+        .and_then(|v| v.as_str())
+        .ok_or("latest release has no tag_name")?
+        .to_string();
+    let latest = tag.trim_start_matches('v');
+    let current = env!("CARGO_PKG_VERSION");
+    if !is_newer_version(latest, current) {
+        lines.push(format!("CatCode CLI v{current} is up to date (latest: {tag})."));
+        return Ok(lines);
+    }
+    lines.push(format!("Update available: v{current} -> {tag}. Downloading\u{2026}"));
+    let asset_name = expected_asset_name()
+        .ok_or_else(|| format!("no release asset for {}/{}", std::env::consts::OS, std::env::consts::ARCH))?;
+    let url = release
+        .get("assets")
+        .and_then(|a| a.as_array())
+        .and_then(|assets| {
+            assets
+                .iter()
+                .find(|a| a.get("name").and_then(|n| n.as_str()) == Some(asset_name))
+                .and_then(|a| a.get("browser_download_url"))
+                .and_then(|u| u.as_str())
+                .map(|s| s.to_string())
+        })
+        .ok_or_else(|| format!("release {tag} has no asset named {asset_name}"))?;
+    let dest = std::env::temp_dir().join(format!(
+        "catcode-update-{}{}",
+        std::process::id(),
+        if asset_name.ends_with(".exe") { ".exe" } else { "" }
+    ));
+    download_to_file(&agent, &url, &dest)?;
+    lines.push("Download complete. Installing\u{2026}".to_string());
+    replace_current_exe(&dest)?;
+    lines.push(format!(
+        "Updated to {tag}. Restart CatCode CLI to use the new version (the old binary was kept as .old next to the executable on Windows)."
+    ));
+    Ok(lines)
+}
+
+fn expected_asset_name() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("windows", "x86_64") => Some("catcode-windows-x86_64.exe"),
+        ("linux", "x86_64") => Some("catcode-linux-x86_64"),
+        ("macos", "aarch64") => Some("catcode-macos-arm64"),
+        _ => None,
+    }
+}
+
+fn download_to_file(agent: &ureq::Agent, url: &str, dest: &std::path::Path) -> Result<(), String> {
+    let resp = agent
+        .get(url)
+        .set("User-Agent", "catcode-cli")
+        .timeout(Duration::from_secs(300))
+        .call()
+        .map_err(|e| http_error(url, e))?;
+    let mut reader = resp.into_reader();
+    let mut file = std::fs::File::create(dest)
+        .map_err(|e| format!("create {}: {e}", dest.display()))?;
+    std::io::copy(&mut reader, &mut file)
+        .map_err(|e| format!("download {}: {e}", dest.display()))?;
+    Ok(())
+}
+
+/// Replace the running executable with the downloaded one. Windows can move
+/// (rename) a running .exe but not overwrite it, so the live binary is first
+/// renamed aside and restored if the swap fails.
+fn replace_current_exe(new_binary: &std::path::Path) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| format!("current_exe: {e}"))?;
+    #[cfg(windows)]
+    {
+        let old_path = exe.with_extension("old");
+        let _ = std::fs::remove_file(&old_path);
+        std::fs::rename(&exe, &old_path)
+            .map_err(|e| format!("set running binary aside ({}): {e}", exe.display()))?;
+        match std::fs::rename(new_binary, &exe) {
+            Ok(()) => Ok(()),
+            Err(err) => {
+                let _ = std::fs::rename(&old_path, &exe);
+                Err(format!("install new binary ({}): {err}", exe.display()))
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        std::fs::rename(new_binary, &exe)
+            .map_err(|e| format!("install new binary ({}): {err}", exe.display()))
+    }
+}
+
+fn version_parts(v: &str) -> Vec<u64> {
+    v.trim().trim_start_matches('v')
+        .split('.')
+        .map(|p| p.trim().parse::<u64>().unwrap_or(0))
+        .collect()
+}
+
+/// True when `latest` is a strictly newer x.y.z than `current`.
+fn is_newer_version(latest: &str, current: &str) -> bool {
+    let mut a = version_parts(latest);
+    let mut b = version_parts(current);
+    let n = a.len().max(b.len());
+    a.resize(n, 0);
+    b.resize(n, 0);
+    a > b
 }
 
 /// Build an agent with the native-tls (Windows schannel) connector.
@@ -374,7 +521,7 @@ fn anthropic_request(
         .collect();
     let mut body = json!({
         "model": model,
-        "max_tokens": 4096,
+        "max_tokens": 8192,
         "messages": messages,
     });
     if !system_text.trim().is_empty() {

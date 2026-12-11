@@ -239,7 +239,7 @@ impl Default for Config {
             active_provider: ProviderKind::OpenAi.id().to_string(),
             providers: Providers::default(),
             effort: "medium".to_string(),
-            theme: "midnight".to_string(),
+            theme: "mono".to_string(),
             memory: Vec::new(),
             memory_enabled: true,
             active_agent: String::new(),

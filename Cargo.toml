@@ -1,6 +1,6 @@
 [package]
 name = "catcode-cli"
-version = "1.0.3"
+version = "1.0.4"
 edition = "2024"
 
 # The shipped binary is just `catcode`, so it can be launched from any

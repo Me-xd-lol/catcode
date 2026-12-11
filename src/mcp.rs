@@ -6,9 +6,10 @@
 //! providers only; see api.rs).
 
 use std::io::{BufRead, BufReader, Write};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::mpsc::Sender;
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -27,7 +28,9 @@ pub struct McpClient {
     pub tools: Vec<McpTool>,
     child: Child,
     stdin: ChildStdin,
-    stdout: BufReader<ChildStdout>,
+    /// Lines from the server, fed by a reader thread so reads can time out
+    /// (a bare blocking read_line wedges the caller forever on a hung server).
+    lines_rx: Receiver<String>,
     next_id: u64,
 }
 
@@ -73,17 +76,30 @@ impl McpClient {
             .map_err(|e| format!("flush to {}: {e}", self.name))
     }
 
-    fn read_response(&mut self, id: u64) -> Result<Value, String> {
-        let mut line = String::new();
+    fn read_response(&mut self, id: u64, timeout: Duration) -> Result<Value, String> {
+        let deadline = Instant::now() + timeout;
         loop {
-            line.clear();
-            let n = self
-                .stdout
-                .read_line(&mut line)
-                .map_err(|e| format!("read from {}: {e}", self.name))?;
-            if n == 0 {
-                return Err(format!("{} closed the connection", self.name));
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Err(format!(
+                    "{} did not respond within {}s (timed out waiting for id {id})",
+                    self.name,
+                    timeout.as_secs()
+                ));
             }
+            let line = match self.lines_rx.recv_timeout(remaining) {
+                Ok(line) => line,
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    return Err(format!(
+                        "{} did not respond within {}s (timed out waiting for id {id})",
+                        self.name,
+                        timeout.as_secs()
+                    ));
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    return Err(format!("{} closed the connection", self.name));
+                }
+            };
             let Ok(parsed) = serde_json::from_str::<Value>(line.trim()) else {
                 continue; // skip any non-JSON noise on stdout
             };
@@ -101,14 +117,18 @@ impl McpClient {
         }
     }
 
-    fn request(&mut self, method: &str, params: Value) -> Result<Value, String> {
+    fn request(&mut self, method: &str, params: Value, timeout: Duration) -> Result<Value, String> {
         let id = self.send(method, params)?;
-        self.read_response(id)
+        self.read_response(id, timeout)
     }
 
     /// Call one tool; returns its text content (or the raw JSON fallback).
     pub fn call_tool(&mut self, name: &str, arguments: Value) -> Result<String, String> {
-        let result = self.request("tools/call", json!({ "name": name, "arguments": arguments }))?;
+        let result = self.request(
+            "tools/call",
+            json!({ "name": name, "arguments": arguments }),
+            Duration::from_secs(60),
+        )?;
         let is_error = result.get("isError").and_then(|v| v.as_bool()).unwrap_or(false);
         let text = result
             .get("content")
@@ -161,12 +181,30 @@ pub fn connect(cfg: &McpServerConfig) -> Result<McpClient, String> {
     let mut child = spawn_server(cfg)?;
     let stdin = child.stdin.take().ok_or("server stdin unavailable")?;
     let stdout = child.stdout.take().ok_or("server stdout unavailable")?;
+    // Reader thread: forwards stdout lines to the client so responses can
+    // be awaited with a timeout instead of blocking forever.
+    let (lines_tx, lines_rx) = mpsc::channel::<String>();
+    std::thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if lines_tx.send(line.clone()).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
     let mut client = McpClient {
         name: cfg.name.clone(),
         tools: Vec::new(),
         child,
         stdin,
-        stdout: BufReader::new(stdout),
+        lines_rx,
         next_id: 1,
     };
     client.request(
@@ -176,9 +214,10 @@ pub fn connect(cfg: &McpServerConfig) -> Result<McpClient, String> {
             "capabilities": {},
             "clientInfo": { "name": "catcode-cli", "version": env!("CARGO_PKG_VERSION") }
         }),
+        Duration::from_secs(15),
     )?;
     client.notify("notifications/initialized")?;
-    let listed = client.request("tools/list", json!({}))?;
+    let listed = client.request("tools/list", json!({}), Duration::from_secs(15))?;
     if let Some(tools) = listed.get("tools").and_then(|t| t.as_array()) {
         client.tools = tools
             .iter()

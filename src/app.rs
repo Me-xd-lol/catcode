@@ -58,7 +58,7 @@ pub struct CommandSpec {
     pub usage: &'static str,
 }
 
-pub const COMMANDS: [CommandSpec; 21] = [
+pub const COMMANDS: [CommandSpec; 22] = [
     CommandSpec { name: "model", desc: "choose model", usage: "/model [name]" },
     CommandSpec { name: "effort", desc: "reasoning effort", usage: "/effort [low|medium|high|xhigh|max]" },
     CommandSpec { name: "cd", desc: "change working directory", usage: "/cd [path]" },
@@ -78,6 +78,7 @@ pub const COMMANDS: [CommandSpec; 21] = [
     CommandSpec { name: "focus", desc: "toggle distraction-free mode", usage: "/focus" },
     CommandSpec { name: "erase", desc: "factory reset (code required)", usage: "/erase" },
     CommandSpec { name: "clear", desc: "clear conversation", usage: "/clear" },
+    CommandSpec { name: "update", desc: "check for updates and install them", usage: "/update" },
     CommandSpec { name: "help", desc: "list commands", usage: "/help" },
     CommandSpec { name: "quit", desc: "exit CatCode CLI", usage: "/quit" },
 ];
@@ -943,6 +944,9 @@ impl App {
             });
         }
         request_history.extend(self.history.clone());
+        // Build mode must emit file blocks, not call tools: keep MCP out of
+        // build requests so the model cannot wander into a tool loop.
+        let mcp_arg = if build { None } else { Some(self.mcp_clients.clone()) };
         self.pending = true;
         self.pending_kind = if build { PendingKind::Build } else { PendingKind::Chat };
         self.pending_since = Some(Instant::now());
@@ -959,8 +963,21 @@ impl App {
             model,
             effort,
             request_history,
-            Some(self.mcp_clients.clone()),
+            mcp_arg,
         );
+    }
+
+    /// `/update`: check GitHub for a newer release and install it in place.
+    /// Runs on a background thread; progress arrives as info lines.
+    fn start_update(&mut self) {
+        let current = env!("CARGO_PKG_VERSION");
+        self.push_line(
+            "info",
+            format!("Checking for updates (current v{current})\u{2026}"),
+            LineKind::Info,
+        );
+        crate::api::spawn_update(self.api_tx.clone());
+        self.status = "Checking for updates\u{2026}".to_string();
     }
 
     /// Fire a `/btw` side question alongside (or instead of) the main request.
@@ -1443,6 +1460,10 @@ impl App {
         let mut created: Vec<String> = Vec::new();
         let mut backups: Vec<String> = Vec::new();
         let mut created_any_code = false;
+        // Snapshot each target only on its first write in this build, so a
+        // duplicated path in the model output cannot clobber the backup of
+        // the original file with intermediate content.
+        let mut seen: HashSet<std::path::PathBuf> = HashSet::new();
         for (rel, content) in &files {
             let rel_target = match sanitize_build_path(rel) {
                 Ok(p) => p,
@@ -1452,16 +1473,18 @@ impl App {
                 }
             };
             let abs = cwd.join(&rel_target);
-            if abs.exists() {
-                let snap_path = snap_dir.join(&rel_target);
-                if let Some(parent) = snap_path.parent() {
-                    let _ = std::fs::create_dir_all(parent);
+            if seen.insert(rel_target.clone()) {
+                if abs.exists() {
+                    let snap_path = snap_dir.join(&rel_target);
+                    if let Some(parent) = snap_path.parent() {
+                        let _ = std::fs::create_dir_all(parent);
+                    }
+                    if std::fs::copy(&abs, &snap_path).is_ok() {
+                        backups.push(rel_target.display().to_string());
+                    }
+                } else {
+                    created.push(rel_target.display().to_string());
                 }
-                if std::fs::copy(&abs, &snap_path).is_ok() {
-                    backups.push(rel_target.display().to_string());
-                }
-            } else {
-                created.push(rel_target.display().to_string());
             }
             match write_build_file(rel, content) {
                 Ok(_) => {
@@ -2875,6 +2898,9 @@ impl App {
                     ),
                 }
             }
+            "update" => {
+                self.start_update();
+            }
             "clear" => {
                 self.history.clear();
                 self.lines.clear();
@@ -3190,23 +3216,40 @@ fn extract_files(text: &str) -> Vec<(String, String)> {
     let mut i = 0;
     while i < lines.len() {
         let t = lines[i].trim();
+        let clean_path = |raw: &str| -> String {
+            let p = raw.trim();
+            let p = p.strip_prefix("File:").unwrap_or(p).trim();
+            let p = p.trim_matches(|c| c == '`' || c == '*').trim();
+            p.trim_end_matches(':').trim().to_string()
+        };
         let heading_path: Option<String> = if t.starts_with('#') {
-            let p = t.trim_start_matches('#').trim().trim_matches('`').trim();
+            let p = clean_path(t.trim_start_matches('#'));
             if p.contains('/') || p.contains('.') {
-                Some(p.to_string())
+                Some(p)
             } else {
                 None
             }
-        } else if let Some(p) = t.strip_prefix("File:") {
-            Some(p.trim().trim_matches('`').trim().to_string())
+        } else if t.starts_with("File:") {
+            Some(clean_path(t))
         } else {
-            None
+            // Bare path line, e.g. "src/main.rs:" or "`src/main.rs`".
+            let p = clean_path(t);
+            if !p.is_empty()
+                && !p.chars().any(|c| c.is_whitespace())
+                && (p.contains('/') || p.contains('.'))
+                && p.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '.' | '_' | '-'))
+            {
+                Some(p)
+            } else {
+                None
+            }
         };
         if let Some(path) = heading_path.filter(|p| !p.is_empty()) {
             // The opening fence should be within the next few lines.
             let mut fence: Option<usize> = None;
             let mut j = i + 1;
-            while j < lines.len() && j <= i + 3 {
+            while j < lines.len() && j <= i + 6 {
                 if lines[j].trim_start().starts_with("```") {
                     fence = Some(j);
                     break;

@@ -17,7 +17,7 @@ pub struct Theme {
     pub error: Color,
 }
 
-pub const THEMES: [(&str, Theme); 6] = [
+pub const THEMES: [(&str, Theme); 11] = [
     (
         "midnight",
         Theme {
@@ -78,10 +78,63 @@ pub const THEMES: [(&str, Theme); 6] = [
             error: Color::Red,
         },
     ),
+    (
+        "ocean",
+        Theme {
+            accent: Color::Rgb(56, 189, 248),
+            text: Color::Rgb(224, 242, 254),
+            dim: Color::Rgb(100, 130, 160),
+            user: Color::Rgb(45, 212, 191),
+            error: Color::Rgb(248, 113, 113),
+        },
+    ),
+    (
+        "crimson",
+        Theme {
+            accent: Color::Rgb(244, 63, 94),
+            text: Color::Rgb(250, 235, 235),
+            dim: Color::Rgb(150, 112, 120),
+            user: Color::Rgb(251, 146, 60),
+            error: Color::Rgb(239, 68, 68),
+        },
+    ),
+    (
+        "violet",
+        Theme {
+            accent: Color::Rgb(167, 139, 250),
+            text: Color::Rgb(237, 233, 254),
+            dim: Color::Rgb(139, 133, 170),
+            user: Color::Rgb(217, 70, 239),
+            error: Color::Rgb(248, 113, 113),
+        },
+    ),
+    (
+        "ember",
+        Theme {
+            accent: Color::Rgb(251, 146, 60),
+            text: Color::Rgb(255, 237, 213),
+            dim: Color::Rgb(160, 120, 90),
+            user: Color::Rgb(250, 204, 21),
+            error: Color::Rgb(239, 68, 68),
+        },
+    ),
+    (
+        "arctic",
+        Theme {
+            accent: Color::Rgb(125, 211, 252),
+            text: Color::Rgb(240, 249, 255),
+            dim: Color::Rgb(125, 150, 170),
+            user: Color::Rgb(165, 243, 252),
+            error: Color::Rgb(252, 165, 165),
+        },
+    ),
 ];
 
 pub fn theme_names() -> &'static [&'static str] {
-    &["midnight", "dracula", "solar", "amber", "forest", "mono"]
+    &[
+        "midnight", "dracula", "solar", "amber", "forest", "mono", "ocean", "crimson",
+        "violet", "ember", "arctic",
+    ]
 }
 
 pub fn theme_for(name: &str) -> &'static Theme {
@@ -91,7 +144,12 @@ pub fn theme_for(name: &str) -> &'static Theme {
         "amber" => &THEMES[3].1,
         "forest" => &THEMES[4].1,
         "mono" => &THEMES[5].1,
-        _ => &THEMES[0].1,
+        "ocean" => &THEMES[6].1,
+        "crimson" => &THEMES[7].1,
+        "violet" => &THEMES[8].1,
+        "ember" => &THEMES[9].1,
+        "arctic" => &THEMES[10].1,
+        _ => &THEMES[5].1,
     }
 }
 
@@ -234,13 +292,13 @@ fn render_mascot(f: &mut Frame, area: Rect, app: &App) {
     let lines = vec![
         Line::from(vec![
             Span::raw(pad.clone()),
-            Span::styled(" /\\_/\\", Style::new().fg(Color::White)),
+            Span::styled(" /\\__/\\", Style::new().fg(Color::White)),
         ]),
         Line::from(vec![
             Span::raw(pad.clone()),
-            Span::styled("(", Style::new().fg(Color::White)),
+            Span::styled("( ", Style::new().fg(Color::White)),
             Span::styled(eyes, eye_style),
-            Span::styled(")", Style::new().fg(Color::White)),
+            Span::styled(" )", Style::new().fg(Color::White)),
             label_span,
         ]),
         Line::from(vec![
@@ -1458,7 +1516,7 @@ fn render_settings_modal(f: &mut Frame, area: Rect, app: &App) {
     let kind = app.config.active_kind();
     let model = app.config.model_for(kind);
     let theme_name = if app.config.theme.trim().is_empty() {
-        "midnight".to_string()
+        "mono".to_string()
     } else {
         app.config.theme.clone()
     };

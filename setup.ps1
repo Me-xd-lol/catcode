@@ -21,7 +21,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = 'v1.0.3',
+    [string]$Version = 'v1.0.4',
     [string]$Repo = 'Me-xd-lol/catcode'
 )
 
