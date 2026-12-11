@@ -287,18 +287,19 @@ fn render_mascot(f: &mut Frame, area: Rect, app: &App) {
     } else {
         Span::styled(format!("  {label}"), Style::new().fg(theme.dim).add_modifier(Modifier::ITALIC))
     };
-    // The cat himself is always white, in every theme; centered horizontally.
-    let pad = " ".repeat((area.width.saturating_sub(7) / 2) as usize);
+    // The cat himself is always white, in every theme. Compact glyphs,
+    // centered horizontally and shifted one cell right of dead-center.
+    let pad = " ".repeat((area.width.saturating_sub(7) / 2 + 1) as usize);
     let lines = vec![
         Line::from(vec![
             Span::raw(pad.clone()),
-            Span::styled(" /\\__/\\", Style::new().fg(Color::White)),
+            Span::styled(" /\\_/\\", Style::new().fg(Color::White)),
         ]),
         Line::from(vec![
             Span::raw(pad.clone()),
-            Span::styled("( ", Style::new().fg(Color::White)),
+            Span::styled("(", Style::new().fg(Color::White)),
             Span::styled(eyes, eye_style),
-            Span::styled(" )", Style::new().fg(Color::White)),
+            Span::styled(")", Style::new().fg(Color::White)),
             label_span,
         ]),
         Line::from(vec![
