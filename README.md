@@ -57,6 +57,29 @@ cargo build --release
 launcher uses an icon from the `icons/` folder — see the Install
 section of the website (the `website` branch) for the `.desktop` snippet.
 
+### Upgrading
+
+From v1.0.4 on, just run `/update` inside CatCode: it checks GitHub,
+downloads the new binary, and installs it in place. On Windows the old
+binary is set aside as `catcode.old` during the swap and deleted
+automatically the next time CatCode starts.
+
+On older versions without `/update`, upgrade manually: download the
+new asset and replace the old file. CatCode is a single static binary
+with no installer and no system registration, so replacing the file
+(in the setup.ps1 install folder, in `~/.local/bin`, or anywhere else)
+is the whole upgrade. Your config in `~/.catcode/config.toml` is not
+touched by the swap.
+
+### Uninstalling
+
+Delete the binary file (and, for setup.ps1 installs, the install
+folder containing it). Optionally also remove `~/.catcode` to wipe
+keys and settings, and the desktop launcher file on Linux if you
+created one. The factory-reset environment variable planted by the
+installer is harmless if left behind; remove it from your environment
+if you want it gone.
+
 ## Quick start (new users)
 
 ### 1. Run it

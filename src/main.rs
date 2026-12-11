@@ -25,6 +25,15 @@ use crate::config::Config;
 type CatTerminal = Terminal<CrosstermBackend<Stdout>>;
 
 fn main() -> io::Result<()> {
+    // Remove the previous binary left behind by a Windows self-update
+    // (see api::replace_current_exe). The old process has exited by the
+    // time this new one starts, so the .old sibling is safe to delete.
+    if let Ok(exe) = std::env::current_exe() {
+        let old = exe.with_extension("old");
+        if old.exists() {
+            let _ = std::fs::remove_file(&old);
+        }
+    }
     install_panic_hook();
 
     let (config, load_status) = match Config::load() {

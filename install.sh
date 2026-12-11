@@ -10,7 +10,7 @@
 set -eu
 
 REPO="${CATCODE_REPO:-Me-xd-lol/catcode}"
-VERSION="${CATCODE_VERSION:-v1.0.6}"
+VERSION="${CATCODE_VERSION:-v1.0.7}"
 
 os=$(uname -s)
 arch=$(uname -m)
