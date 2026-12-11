@@ -54,8 +54,8 @@ cargo build --release
 
 **Linux binary:** `chmod +x catcode-linux-x86_64`, move it to
 `~/.local/bin/catcode`, and run `catcode`. An optional desktop
-launcher uses `icons/icon-app.png` — see the Install section of
-the website/README for the `.desktop` snippet.
+launcher uses an icon from the `icons/` folder — see the Install
+section of the website (the `website` branch) for the `.desktop` snippet.
 
 ## Quick start (new users)
 

@@ -20,7 +20,7 @@ use ratatui::backend::CrosstermBackend;
 use ratatui::Terminal;
 
 use app::App;
-use config::Config;
+use crate::config::Config;
 
 type CatTerminal = Terminal<CrosstermBackend<Stdout>>;
 
