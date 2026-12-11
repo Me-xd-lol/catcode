@@ -312,7 +312,7 @@ fn replace_current_exe(new_binary: &std::path::Path) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         std::fs::rename(new_binary, &exe)
-            .map_err(|e| format!("install new binary ({}): {err}", exe.display()))
+            .map_err(|e| format!("install new binary ({}): {e}", exe.display()))
     }
 }
 
