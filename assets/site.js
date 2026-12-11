@@ -13,8 +13,6 @@
     if (row) row.classList.add("detected");
     var hero = document.getElementById("hero-dl");
     if (hero) { hero.textContent = m[1]; }
-    var nav = document.getElementById("nav-dl");
-    if (nav) { nav.textContent = "Download for " + (key === "win" ? "Windows" : key === "mac" ? "macOS" : "Linux"); nav.href = m[2]; }
   }
 
   // The cat blinks, and squints when you hover him.
@@ -30,26 +28,42 @@
       cat.addEventListener("mouseleave", function () { eyes.textContent = "o.o"; });
     }
   }
-  // Single-page sections: tab links switch panels (CSS animates the swap).
+  // One scrolling page: tabs smooth-scroll to sections, and a scrollspy
+  // moves the active tab (and its sliding indicator) as you scroll.
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var scrollBehavior = reduceMotion ? "auto" : "smooth";
-  var navLinks = document.querySelectorAll("[data-panel-link]");
-  var panelsById = {};
-  document.querySelectorAll(".panel").forEach(function (p) { panelsById[p.id] = p; });
-  function activatePanel(name) {
-    var found = false;
-    Object.keys(panelsById).forEach(function (id) {
-      var on = id === "panel-" + name;
-      if (on) found = true;
-      panelsById[id].hidden = !on;
-    });
-    if (!found) return;
+  var navLinks = document.querySelectorAll("[data-scroll-link]");
+  var sectionsById = {};
+  document.querySelectorAll(".section").forEach(function (s) { sectionsById[s.id] = s; });
+  var indicator = document.getElementById("nav-indicator");
+  var currentSection = "overview";
+
+  function moveIndicator() {
+    if (!indicator) return;
+    var link = null;
     navLinks.forEach(function (a) {
-      if (a.dataset.panelLink === name) a.setAttribute("aria-current", "page");
+      if (a.dataset.scrollLink === currentSection) link = a;
+    });
+    if (!link) return;
+    indicator.style.width = link.offsetWidth + "px";
+    indicator.style.transform = "translateX(" + link.offsetLeft + "px)";
+    indicator.style.opacity = "1";
+  }
+  function setActive(name) {
+    if (!sectionsById[name]) return;
+    currentSection = name;
+    navLinks.forEach(function (a) {
+      if (a.dataset.scrollLink === name) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
     if (history.replaceState) history.replaceState(null, "", "#" + name);
-    window.scrollTo({ top: 0, behavior: scrollBehavior });
+    moveIndicator();
+  }
+  function goToSection(name) {
+    var el = sectionsById[name];
+    if (!el) return;
+    setActive(name);
+    el.scrollIntoView({ behavior: scrollBehavior });
   }
   function flashCmd(osKey) {
     var el = document.getElementById("cmd-" + osKey);
@@ -63,12 +77,31 @@
   navLinks.forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      activatePanel(a.dataset.panelLink);
+      goToSection(a.dataset.scrollLink);
       if (a.id === "hero-dl" && key) flashCmd(key);
     });
   });
-  var initialPanel = (location.hash || "").replace("#", "");
-  if (initialPanel && panelsById["panel-" + initialPanel]) activatePanel(initialPanel);
+
+  // Scrollspy: whichever section crosses the middle band owns the tab.
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+    Object.keys(sectionsById).forEach(function (id) {
+      spy.observe(sectionsById[id]);
+    });
+  }
+
+  var initialSection = (location.hash || "").replace("#", "");
+  if (sectionsById[initialSection]) currentSection = initialSection;
+  setActive(currentSection);
+  window.addEventListener("resize", moveIndicator);
+  window.addEventListener("load", moveIndicator);
 
   // Platform dropdown on the hero download button.
   var dlCaret = document.getElementById("hero-dl-caret");
@@ -97,7 +130,7 @@
       b.addEventListener("click", function () {
         dlMenu.hidden = true;
         dlCaret.setAttribute("aria-expanded", "false");
-        activatePanel("download");
+        goToSection("download");
         flashCmd(b.dataset.os);
       });
     });

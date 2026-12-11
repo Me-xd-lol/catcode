@@ -9,33 +9,34 @@
 <link rel="apple-touch-icon" href="assets/icon-nbg.png">
 <meta name="theme-color" content="#050505">
 <link rel="stylesheet" href="assets/site.css">
-<noscript><style>.panel[hidden] { display: block; }</style></noscript>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#overview" data-panel-link="overview"><img class="brand-icon" src="assets/icon-nbg.png" alt="" width="34" height="34"> CatCode CLI</a>
+    <a class="brand" href="#overview" data-scroll-link="overview"><img class="brand-icon" src="assets/icon-nbg.png" alt="" width="34" height="34"> CatCode CLI</a>
     <nav class="topnav" aria-label="Primary">
-      <a href="#overview" data-panel-link="overview" aria-current="page">Overview</a>
-      <a href="#download" data-panel-link="download">Download</a>
-      <a href="#features" data-panel-link="features">Features</a>
-      <a href="#install" data-panel-link="install">Install</a>
-      <a href="#commands" data-panel-link="commands">Commands</a>
-      <a href="#faq" data-panel-link="faq">FAQ</a>
-      <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
-      <a class="nav-cta" id="nav-dl" href="#download" data-panel-link="download">Download</a>
+      <span class="topnav-inner">
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        <a href="#overview" data-scroll-link="overview" aria-current="page">Overview</a>
+        <a href="#download" data-scroll-link="download">Download</a>
+        <a href="#features" data-scroll-link="features">Features</a>
+        <a href="#install" data-scroll-link="install">Install</a>
+        <a href="#commands" data-scroll-link="commands">Commands</a>
+        <a href="#faq" data-scroll-link="faq">FAQ</a>
+        <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
+      </span>
     </nav>
   </div>
 </header>
 
 <main class="landing">
-    <section class="panel" id="panel-overview" aria-label="Overview">
+    <section class="section" id="overview" aria-label="Overview">
       <div class="hero-center">
         <h1 class="hero-title">CatCode CLI<br><span class="dim2">Ready to use. Right now.</span></h1>
         <p class="hero-sub">Everyday coding, scripts, or your own agents: it starts here.<br>Open source, no account, no background server. One static binary.</p>
         <div class="hero-cta">
           <span class="dl-split">
-            <a class="btn" id="hero-dl" href="#download" data-panel-link="download">Download CatCode</a><button class="btn dl-caret" id="hero-dl-caret" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose platform">▾</button>
+            <a class="btn" id="hero-dl" href="#download" data-scroll-link="download">Download CatCode</a><button class="btn dl-caret" id="hero-dl-caret" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose platform">▾</button>
             <span class="dl-menu" id="dl-menu" role="menu" hidden>
               <button type="button" data-os="win" role="menuitem"><span>Windows</span><span class="fname">.exe</span></button>
               <button type="button" data-os="linux" role="menuitem"><span>Linux</span><span class="fname">x86_64</span></button>
@@ -60,7 +61,7 @@
         </div>
       </div>
     </section>
-    <section class="panel" id="panel-download" aria-label="Download" hidden>
+    <section class="section" id="download" aria-label="Download">
       <h2>Download</h2>
       <p class="lead">CatCode CLI v1.0.3 binaries. No installer, no account.
         Download the file for your platform, make it executable
@@ -106,7 +107,7 @@
         <a href="https://github.com/Me-xd-lol/catcode/releases">all releases</a> or build from the repo (Install tab).</p>
     </section>
 
-    <section class="panel" id="panel-features" aria-label="Features" hidden>
+    <section class="section" id="features" aria-label="Features">
       <h2>Features</h2>
       <p class="lead">Everything below works today, in one static binary with no account and no telemetry.</p>
       <dl>
@@ -121,7 +122,7 @@
         <div class="feat"><dt>Themes &amp; a watching cat</dt><dd>Six themes, a centered white cat that reads your typing and watches the AI work, and a factory reset guarded by a secret that never touches the config file.</dd></div>
       </dl>
     </section>
-    <section class="panel" id="panel-install" aria-label="Install" hidden>
+    <section class="section" id="install" aria-label="Install">
       <h2>Install &amp; first run</h2>
       <p class="lead">One command installs CatCode, puts <code>catcode</code> on your
         PATH, and plants the factory-reset secret:</p>
@@ -132,12 +133,12 @@ irm https://raw.githubusercontent.com/Me-xd-lol/catcode/main/setup.ps1 | iex
 curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh</code></pre>
       <p style="color:var(--dim)">Then open a <b>new</b> terminal, <code>cd</code> to any project
         folder, and type <code>catcode</code>, just like opencode. Prefer a manual
-        download? The <a href="#download" data-panel-link="download">Download tab</a> has per-OS binaries.</p>
+        download? The <a href="#download" data-scroll-link="download">Download tab</a> has per-OS binaries.</p>
       <div class="steps">
         <div class="step">
           <h3>Get the binary</h3>
           <p>Download the file for your platform from the
-             <a href="#download" data-panel-link="download">Download tab</a>, or build from source below.</p>
+             <a href="#download" data-scroll-link="download">Download tab</a>, or build from source below.</p>
         </div>
         <div class="step">
           <h3>Run it</h3>
@@ -190,7 +191,7 @@ cargo build --release
         treat it like a secret, since API keys live there in plaintext.</p>
     </section>
 
-    <section class="panel" id="panel-commands" aria-label="Commands" hidden>
+    <section class="section" id="commands" aria-label="Commands">
       <h2>Commands &amp; keys</h2>
       <p class="lead">Type <code>/</code> in the prompt for live completion:
         command names first, then arguments (folders for <code>/cd</code>,
@@ -223,7 +224,7 @@ cargo build --release
       </table>
     </section>
 
-    <section class="panel" id="panel-faq" aria-label="FAQ" hidden>
+    <section class="section" id="faq" aria-label="FAQ">
       <h2>FAQ</h2>
       <details>
         <summary>Where are my API keys stored?</summary>
@@ -264,8 +265,8 @@ cargo build --release
     <footer>
       <span>CatCode CLI · MIT License</span>
       <span>
-        <a href="#overview" data-panel-link="overview">Home</a>
-        <a href="#download" data-panel-link="download">Download</a>
+        <a href="#overview" data-scroll-link="overview">Home</a>
+        <a href="#download" data-scroll-link="download">Download</a>
         <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
       </span>
     </footer>

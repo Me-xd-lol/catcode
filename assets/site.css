@@ -5,7 +5,8 @@
     --term-bg: #080808; --term-text: #f5f5f5;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; background: var(--bg); }
+  html { scroll-behavior: smooth; background: var(--bg); scrollbar-color: #3d3d3d #050505; }
+  ::selection { background: var(--text); color: var(--bg); }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.6 ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -15,25 +16,41 @@
   button { cursor: pointer; font: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* top bar */
+  /* top bar: one of two glass surfaces on the page. Blur here has a job:
+     fixed chrome floats over scrolling content and must stay readable. */
   .topbar {
     position: sticky; top: 0; z-index: 10;
-    background: var(--panel); border-bottom: 1px solid var(--border);
+    background: rgba(8, 8, 8, .72);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
   }
   .topbar-in { max-width: 1180px; margin: 0 auto; padding: .5rem 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; font-size: 1.02rem; min-height: 44px; }
   .brand-icon { width: 34px; height: 34px; border-radius: 6px; display: block; }
-  .topnav { margin-left: auto; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
-  .topnav a { color: var(--dim); text-decoration: none; font-size: .93rem; padding: .7rem .45rem; display: inline-flex; align-items: center; min-height: 44px; }
+  .topnav { margin-left: auto; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav-inner { position: relative; display: inline-flex; align-items: stretch; width: max-content; padding: .25rem; gap: .15rem; }
+  /* Sliding active-tab highlight: mirrors the section currently in view,
+     whether you clicked a tab or scrolled there yourself. */
+  .nav-indicator {
+    position: absolute; top: 50%; left: 0; height: 36px; margin-top: -18px; width: 0;
+    background: var(--accent-soft); border: 1px solid var(--border-strong); border-radius: 6px;
+    opacity: 0; pointer-events: none;
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+  }
+  .topnav a { position: relative; z-index: 1; color: var(--dim); text-decoration: none; font-size: .93rem; padding: .55rem .8rem; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; border-radius: 6px; transition: color .18s ease; }
   .topnav a:hover { color: var(--text); }
   .topnav a[aria-current="page"] { color: var(--text); font-weight: 650; }
 
   /* panels */
   .landing { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.25rem 3.5rem; }
   .landing h1 { font-size: 2.6rem; margin: 0 0 .6rem; letter-spacing: -.02em; line-height: 1.12; }
-  .panel[hidden] { display: none; }
-  .panel h2 { font-size: 2.1rem; margin: 0 0 .6rem; letter-spacing: -.02em; line-height: 1.15; }
-  .panel h3 { font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
+  /* One scrolling document: sections stack with hairline dividers. */
+  .section { scroll-margin-top: 84px; }
+  .section:not(:first-of-type) { border-top: 1px solid var(--border); margin-top: 4.5rem; padding-top: 3.5rem; }
+  .section h2 { font-size: 2.1rem; margin: 0 0 .6rem; letter-spacing: -.02em; line-height: 1.15; }
+  .section h3 { font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
   .lead { color: var(--dim); font-size: 1.08rem; max-width: 44rem; margin: 0 0 1.4rem; }
   main { min-width: 0; }
 
@@ -50,7 +67,7 @@
   .hero-cta #hero-dl { border-radius: 999px 0 0 999px; }
 
   /* example session transcript (documentation of real /build output, no window chrome) */
-  .transcript { margin: 3.2rem auto 0; max-width: 920px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--term-bg); padding: 1.1rem 1.25rem 1.25rem; }
+  .transcript { margin: 3.2rem auto 0; max-width: 920px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--term-bg); padding: 1.1rem 1.25rem 1.25rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
   .ts-label { font-family: ui-monospace, Consolas, monospace; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-bottom: .7rem; }
   .ts-body { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .87rem; line-height: 1.55; color: var(--term-text); }
   .ts-body .hd { display: flex; justify-content: space-between; color: var(--dim); }
@@ -77,10 +94,14 @@
   .dl-split { position: relative; display: inline-flex; align-items: stretch; }
   .dl-split .btn:first-child { border-radius: 6px 0 0 6px; }
   .dl-caret { border-radius: 0 6px 6px 0 !important; margin-left: -1px; padding: .6rem .55rem !important; }
+  /* Second glass surface: a floating menu over page content. */
   .dl-menu {
     position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 240px;
-    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: .35rem;
-    box-shadow: 0 16px 40px rgba(0,0,0,.45); animation: msgIn .18s ease both; transform-origin: top left;
+    background: rgba(16, 16, 16, .88);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid var(--border-strong); border-radius: var(--radius); padding: .35rem;
+    box-shadow: 0 16px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07); animation: msgIn .18s ease both; transform-origin: top left;
   }
   .dl-menu[hidden] { display: none; }
   .dl-menu button {
@@ -93,11 +114,11 @@
   @keyframes msgIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   /* command boxes + code */
-  .cmd-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-top: 1rem; background: var(--panel); transition: border-color .25s ease, box-shadow .25s ease; }
+  .cmd-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-top: 1rem; background: var(--panel); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); transition: border-color .25s ease, box-shadow .25s ease; }
   .cmd-box.flash { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .cmd-box .cmd-title { font-weight: 650; margin-bottom: .35rem; }
   .cmd-box pre.block { margin: 0; }
-  pre.block { position: relative; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; overflow-x: auto; font-size: .88rem; }
+  pre.block { position: relative; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; overflow-x: auto; font-size: .88rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
   .copy-btn {
     position: absolute; top: .5rem; right: .5rem; background: var(--panel); color: var(--dim);
     border: 1px solid var(--border); border-radius: 4px; padding: .5rem .8rem; min-height: 44px; min-width: 44px; font-size: .8rem;
@@ -140,13 +161,11 @@
   footer a { color: var(--dim); text-decoration: none; margin-left: 1rem; padding: .6rem .2rem; display: inline-flex; align-items: center; min-height: 44px; }
   footer a:hover { color: var(--accent-dark); }
 
-  /* panel switch motion: one purposeful transition (section change feedback) */
-  .panel:not([hidden]) { animation: panelIn .32s ease both; }
-  @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
   @media (max-width: 760px) {
+    .topnav { margin-left: 0; width: 100%; }
     .landing { padding: 1.6rem 1rem 2.5rem; }
-    .panel h2 { font-size: 1.7rem; }
+    .section h2 { font-size: 1.7rem; }
+    .section:not(:first-of-type) { margin-top: 3rem; padding-top: 2.5rem; }
     .feat { grid-template-columns: 1fr; gap: .25rem; }
     table { display: block; overflow-x: auto; }
     .hero-center { padding-top: 1.6rem; }
