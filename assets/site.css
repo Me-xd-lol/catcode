@@ -17,15 +17,28 @@
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(840px 520px at 50% -8%, rgba(124, 92, 240, .20), transparent 65%);
-    animation: glowDrift 22s ease-in-out infinite alternate;
+    animation: glowDrift 22s ease-in-out infinite alternate, glowHue 9s ease-in-out infinite alternate;
+  }
+  @keyframes glowHue {
+    from { filter: hue-rotate(-35deg); }
+    to { filter: hue-rotate(45deg); }
   }
   @keyframes glowDrift {
     from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
     to { transform: translate3d(1.5%, 1.5%, 0) scale(1.05); }
   }
   .blob { position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(70px); }
-  .blob-a { width: 480px; height: 480px; top: -170px; left: 50%; margin-left: -240px; background: rgba(124, 92, 240, .30); animation: blobDriftA 24s ease-in-out infinite alternate; }
-  .blob-b { width: 380px; height: 380px; right: -130px; bottom: -150px; background: rgba(99, 102, 241, .22); animation: blobDriftB 28s ease-in-out infinite alternate; }
+  .blob-a { width: 480px; height: 480px; top: -170px; left: 50%; margin-left: -240px; background-color: rgba(124, 92, 240, .30); animation: blobDriftA 24s ease-in-out infinite alternate, blobColorA 9s ease-in-out infinite alternate; }
+  .blob-b { width: 380px; height: 380px; right: -130px; bottom: -150px; background-color: rgba(99, 102, 241, .22); animation: blobDriftB 28s ease-in-out infinite alternate, blobColorB 11s ease-in-out infinite alternate; }
+  /* Blue to purple and back, smoothly (9-11s traversals, alternate direction). */
+  @keyframes blobColorA {
+    from { background-color: rgba(59, 130, 246, .30); }
+    to { background-color: rgba(147, 51, 234, .34); }
+  }
+  @keyframes blobColorB {
+    from { background-color: rgba(147, 51, 234, .24); }
+    to { background-color: rgba(59, 130, 246, .27); }
+  }
   @keyframes blobDriftA { from { transform: translate3d(-30px, 0, 0); } to { transform: translate3d(30px, 24px, 0); } }
   @keyframes blobDriftB { from { transform: translate3d(20px, 10px, 0); } to { transform: translate3d(-24px, -18px, 0); } }
   code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
