@@ -2,9 +2,9 @@
 (function () {
   var ua = (navigator.userAgent || "") + " " + (navigator.platform || "");
   var assets = {
-    win:   ["dl-win",   "Download for Windows", "https://github.com/Me-xd-lol/catcode/releases/download/v1.0.2/catcode-windows-x86_64.exe"],
-    linux: ["dl-linux", "Download for Linux",   "https://github.com/Me-xd-lol/catcode/releases/download/v1.0.2/catcode-linux-x86_64"],
-    mac:   ["dl-mac",   "Download for macOS",   "https://github.com/Me-xd-lol/catcode/releases/download/v1.0.2/catcode-macos-arm64"]
+    win:   ["dl-win",   "Download for Windows", "https://github.com/Me-xd-lol/catcode/releases/download/v1.0.3/catcode-windows-x86_64.exe"],
+    linux: ["dl-linux", "Download for Linux",   "https://github.com/Me-xd-lol/catcode/releases/download/v1.0.3/catcode-linux-x86_64"],
+    mac:   ["dl-mac",   "Download for macOS",   "https://github.com/Me-xd-lol/catcode/releases/download/v1.0.3/catcode-macos-arm64"]
   };
   var key = /Win/i.test(ua) ? "win" : /Mac|Macintosh/i.test(ua) ? "mac" : /Linux/i.test(ua) ? "linux" : null;
   if (key) {
