@@ -68,7 +68,7 @@
 
     <section class="section" id="quickstart" aria-label="Quick Start">
       <h2>Quick Start</h2>
-      <p class="lead">One command installs CatCode v1.0.6, puts <code>catcode</code> on your
+      <p class="lead">One command installs CatCode v1.0.7, puts <code>catcode</code> on your
         PATH, and plants the factory-reset secret. Prefer a manual download?
         The table further down has per-OS binaries.</p>
       <h3 id="cmd-title">Install with one command</h3>
@@ -95,17 +95,17 @@
           <tr id="dl-win">
             <td>Windows (x86_64)<span class="you-os">Your OS</span></td>
             <td><span class="fname">catcode-windows-x86_64.exe</span><br><span style="color:var(--dim);font-size:.88rem">Run it in any terminal: PowerShell, Windows Terminal, or cmd.</span></td>
-            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-windows-x86_64.exe">Download</a></td>
+            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.7/catcode-windows-x86_64.exe">Download</a></td>
           </tr>
           <tr id="dl-linux">
             <td>Linux (x86_64)<span class="you-os">Your OS</span></td>
             <td><span class="fname">catcode-linux-x86_64</span><br><span style="color:var(--dim);font-size:.88rem">Install to <code>~/.local/bin</code>. Manual steps below.</span></td>
-            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-linux-x86_64">Download</a></td>
+            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.7/catcode-linux-x86_64">Download</a></td>
           </tr>
           <tr id="dl-mac">
             <td>macOS (Apple Silicon)<span class="you-os">Your OS</span></td>
             <td><span class="fname">catcode-macos-arm64</span><br><span style="color:var(--dim);font-size:.88rem"><code>chmod +x catcode-macos-arm64</code>, then run it.</span></td>
-            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.6/catcode-macos-arm64">Download</a></td>
+            <td><a class="btn small" href="https://github.com/Me-xd-lol/catcode/releases/download/v1.0.7/catcode-macos-arm64">Download</a></td>
           </tr>
         </tbody>
       </table>
@@ -158,6 +158,21 @@ EOF</code></pre>
         agents in <code>~/.catcode/agents/</code>, skills in <code>~/.catcode/skills/</code>.
         The <code>/erase</code> reset secret works the same way as on Windows:
         export any 24-alphanumeric-character variable whose value is exactly 4 digits.</p>
+      <h3>Upgrading and uninstalling</h3>
+      <p style="color:var(--dim)">From v1.0.4 on, type <code>/update</code> inside CatCode
+        and it installs the newest release by itself. On Windows the old binary
+        is kept as <code>catcode.old</code> during the swap and deleted
+        automatically the next time CatCode starts.</p>
+      <p style="color:var(--dim)">Older build without <code>/update</code>? Upgrade
+        manually: download the new binary and replace the old file. CatCode is a
+        single static binary with no installer and no system registration, so
+        replacing the file is the whole upgrade, and your config in
+        <code>~/.catcode/config.toml</code> is not touched.</p>
+      <p style="color:var(--dim)">Uninstalling is just as simple: delete the binary
+        (and, for setup.ps1 installs, its install folder). Optionally also
+        delete <code>~/.catcode</code> to wipe keys and settings. The
+        factory-reset environment variable planted by the installer is
+        harmless if left behind.</p>
       <h3>Build from source</h3>
       <p style="color:var(--dim)">Requires a stable Rust toolchain. Prefer an older
         version? See <a href="https://github.com/Me-xd-lol/catcode/releases">all releases</a>.</p>
@@ -269,6 +284,6 @@ cargo build --release
 
 
   </main>
-<script src="assets/site.js?v=4"></script>
+<script src="assets/site.js?v=5"></script>
 </body>
 </html>
