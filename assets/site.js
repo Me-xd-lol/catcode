@@ -36,28 +36,46 @@
   var sectionsById = {};
   document.querySelectorAll(".section").forEach(function (s) { sectionsById[s.id] = s; });
   var indicator = document.getElementById("nav-indicator");
+  // Indicator and aria-current belong to the tab bar only. Identical
+  // section links elsewhere in the page (hero button, footer, inline
+  // text links) must never be measured or marked current.
+  var tabScope = indicator ? indicator.parentElement : null;
   var currentSection = "overview";
+  var indicatorPlaced = false;
 
-  function moveIndicator() {
-    if (!indicator) return;
-    var link = null;
-    navLinks.forEach(function (a) {
-      if (a.dataset.scrollLink === currentSection) link = a;
-    });
+  function moveIndicator(instant) {
+    if (!indicator || !tabScope) return;
+    var link = tabScope.querySelector('a[data-scroll-link="' + currentSection + '"]');
     if (!link) return;
-    indicator.style.width = link.offsetWidth + "px";
-    indicator.style.transform = "translateX(" + link.offsetLeft + "px)";
+    var innerRect = tabScope.getBoundingClientRect();
+    var r = link.getBoundingClientRect();
+    var x = r.left - innerRect.left;
+    if (instant || !indicatorPlaced) {
+      // First placement (and resizes): jump, do not slide in from nowhere.
+      indicator.style.transition = "none";
+      indicator.style.width = r.width + "px";
+      indicator.style.transform = "translateX(" + x + "px)";
+      indicator.style.opacity = "1";
+      void indicator.offsetWidth; // flush layout before restoring the transition
+      indicator.style.transition = "";
+      indicatorPlaced = true;
+      return;
+    }
+    indicator.style.width = r.width + "px";
+    indicator.style.transform = "translateX(" + x + "px)";
     indicator.style.opacity = "1";
   }
   function setActive(name) {
     if (!sectionsById[name]) return;
     currentSection = name;
-    navLinks.forEach(function (a) {
-      if (a.dataset.scrollLink === name) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
-    });
+    if (tabScope) {
+      tabScope.querySelectorAll("a[data-scroll-link]").forEach(function (a) {
+        if (a.dataset.scrollLink === name) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+    }
     if (history.replaceState) history.replaceState(null, "", "#" + name);
-    moveIndicator();
+    moveIndicator(false);
   }
   function goToSection(name) {
     var el = sectionsById[name];
@@ -100,8 +118,8 @@
   var initialSection = (location.hash || "").replace("#", "");
   if (sectionsById[initialSection]) currentSection = initialSection;
   setActive(currentSection);
-  window.addEventListener("resize", moveIndicator);
-  window.addEventListener("load", moveIndicator);
+  window.addEventListener("resize", function () { moveIndicator(true); });
+  window.addEventListener("load", function () { moveIndicator(false); });
 
   // Platform dropdown on the hero download button.
   var dlCaret = document.getElementById("hero-dl-caret");
