@@ -8,4 +8,4 @@ The app itself lives on the `main` branch of
 [Me-xd-lol/catcode](https://github.com/Me-xd-lol/catcode). Keep
 site changes here and app changes there.
 
-Download links point at the `v1.0.4` release assets on `main`'s tags.
+Download links point at the `v1.0.5` release assets on `main`'s tags.
