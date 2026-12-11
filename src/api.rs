@@ -47,6 +47,9 @@ pub enum ApiEvent {
     Failed { request_id: u64, purpose: u8, error: String },
     /// Locally produced result (e.g. /build verification output).
     Local(String),
+    /// Real model ids fetched from the provider's `GET /models` endpoint
+    /// (the account's actual list, never a hardcoded preset).
+    ModelsList { kind: ProviderKind, result: Result<Vec<String>, String> },
 }
 
 /// Fire off a non-streaming chat request on a background thread.
@@ -76,6 +79,111 @@ pub fn spawn_request(
         };
         let _ = tx.send(event);
     });
+}
+
+/// Fire off a `GET {base_url}/models` on a background thread; the result
+/// arrives as `ApiEvent::ModelsList` for the model picker.
+pub fn spawn_models_request(
+    tx: Sender<ApiEvent>,
+    kind: ProviderKind,
+    api_key: String,
+    base_url: String,
+) {
+    std::thread::spawn(move || {
+        let result = fetch_models(kind, &api_key, &base_url);
+        let _ = tx.send(ApiEvent::ModelsList { kind, result });
+    });
+}
+
+/// Fetch the provider account's real model list from `GET {base_url}/models`.
+/// Handles both the OpenAI shape (`data[].id`, also Anthropic/OpenRouter/…)
+/// and the native Google shape (`models[].name` with a `models/` prefix).
+pub fn fetch_models(kind: ProviderKind, api_key: &str, base_url: &str) -> Result<Vec<String>, String> {
+    let base = base_url.trim().trim_end_matches('/');
+    if base.is_empty() {
+        return Err("no base URL configured for this provider".to_string());
+    }
+    let key = api_key.trim();
+    if key.is_empty() {
+        return Err("no API key configured — run /keys first".to_string());
+    }
+    let url = format!("{base}/models");
+    let agent = build_agent()?;
+    let mut req = agent.get(&url).timeout(Duration::from_secs(30));
+    req = match kind {
+        ProviderKind::Anthropic => req
+            .set("x-api-key", key)
+            .set("anthropic-version", "2023-06-01"),
+        // Native Gemini base (…/v1beta) wants the key in x-goog-api-key;
+        // the OpenAI-compatible base (…/v1beta/openai) takes Bearer like the rest.
+        ProviderKind::Google if !base.contains("/openai") => req.set("x-goog-api-key", key),
+        _ => req.set("Authorization", &format!("Bearer {key}")),
+    };
+    let body = req
+        .call()
+        .map_err(|e| http_error(&url, e))?
+        .into_string()
+        .map_err(|e| format!("failed to read models from {url}: {e}"))?;
+    let parsed: Value =
+        serde_json::from_str(&body).map_err(|e| format!("invalid JSON from {url}: {e}"))?;
+
+    let models = extract_model_ids(&parsed);
+    if models.is_empty() {
+        return Err(format!(
+            "provider returned no models: {}",
+            truncate(&parsed.to_string(), 200)
+        ));
+    }
+    Ok(models)
+}
+
+/// Pull model ids out of a `/models` response: OpenAI shape (`data[].id`)
+/// or native Google shape (`models[].name`, `models/` prefix stripped).
+/// Order is preserved; duplicates and blanks are dropped.
+fn extract_model_ids(parsed: &Value) -> Vec<String> {
+    let mut models: Vec<String> = Vec::new();
+    let mut push = |id: &str| {
+        let id = id.trim();
+        if !id.is_empty() && !models.iter().any(|m| m == id) {
+            models.push(id.to_string());
+        }
+    };
+    if let Some(data) = parsed.get("data").and_then(|d| d.as_array()) {
+        for entry in data {
+            if let Some(id) = entry.get("id").and_then(|v| v.as_str()) {
+                push(id);
+            }
+        }
+    } else if let Some(list) = parsed.get("models").and_then(|m| m.as_array()) {
+        for entry in list {
+            if let Some(name) = entry.get("name").and_then(|v| v.as_str()) {
+                push(name.strip_prefix("models/").unwrap_or(name));
+            }
+        }
+    }
+    models
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extracts_openai_shape_and_dedupes() {
+        let v = json!({"data": [{"id": "gpt-a"}, {"id": "gpt-b"}, {"id": "gpt-a"}, {"id": " "}]});
+        assert_eq!(extract_model_ids(&v), vec!["gpt-a", "gpt-b"]);
+    }
+
+    #[test]
+    fn extracts_google_shape_stripping_prefix() {
+        let v = json!({"models": [{"name": "models/gemini-1"}, {"name": "models/gemini-2"}]});
+        assert_eq!(extract_model_ids(&v), vec!["gemini-1", "gemini-2"]);
+    }
+
+    #[test]
+    fn empty_for_unknown_shape() {
+        assert!(extract_model_ids(&json!({"nope": []})).is_empty());
+    }
 }
 
 /// Build an agent with the native-tls (Windows schannel) connector.

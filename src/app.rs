@@ -1,3 +1,4 @@
+use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -314,6 +315,14 @@ pub struct App {
     pub theme_picker: Option<usize>,
     /// Click targets from the last rendered frame.
     pub hit_zones: std::cell::RefCell<Vec<HitZone>>,
+    /// Real model lists fetched from each provider's `/models` endpoint,
+    /// keyed by provider. Only ever populated from the provider itself —
+    /// never from hardcoded presets.
+    pub models_cache: HashMap<ProviderKind, Vec<String>>,
+    /// Providers whose model list fetch is currently in flight.
+    pub models_loading: HashSet<ProviderKind>,
+    /// Last fetch failure per provider (shown in the picker status line).
+    pub models_errors: HashMap<ProviderKind, String>,
 }
 
 impl App {
@@ -393,6 +402,9 @@ impl App {
             settings_selected: 0,
             theme_picker: None,
             hit_zones: std::cell::RefCell::new(Vec::new()),
+            models_cache: HashMap::new(),
+            models_loading: HashSet::new(),
+            models_errors: HashMap::new(),
         }
     }
 
@@ -403,10 +415,50 @@ impl App {
                 self.push_line("info", text, LineKind::Info);
                 continue;
             }
+            if let ApiEvent::ModelsList { kind, result } = event {
+                self.models_loading.remove(&kind);
+                match result {
+                    Ok(models) => {
+                        self.models_errors.remove(&kind);
+                        let count = models.len();
+                        if count > 0 {
+                            self.models_cache.insert(kind, models);
+                        }
+                        if self.picker.as_ref().map(|p| p.provider) == Some(kind) {
+                            let items = self.model_items_for(kind);
+                            let current =
+                                self.config.provider(kind).model.trim().to_string();
+                            if let Some(picker) = &mut self.picker {
+                                picker.items = items;
+                                picker.selected = picker
+                                    .items
+                                    .iter()
+                                    .position(|m| m == &current)
+                                    .unwrap_or_else(|| {
+                                        picker
+                                            .selected
+                                            .min(picker.items.len().saturating_sub(1))
+                                    });
+                            }
+                            self.status = format!("Loaded {count} models from the provider.");
+                        }
+                    }
+                    Err(error) => {
+                        self.models_errors.insert(kind, error.clone());
+                        if self.picker.as_ref().map(|p| p.provider) == Some(kind) {
+                            self.status = format!(
+                                "Couldn't fetch models ({error}) — type a name in Filter to use it."
+                            );
+                        }
+                    }
+                }
+                continue;
+            }
             let (request_id, purpose) = match &event {
                 ApiEvent::Reply { request_id, purpose, .. } => (*request_id, *purpose),
                 ApiEvent::Failed { request_id, purpose, .. } => (*request_id, *purpose),
                 ApiEvent::Local(_) => unreachable!("Local handled above"),
+                ApiEvent::ModelsList { .. } => unreachable!("ModelsList handled above"),
             };
             if purpose == api::PURPOSE_TITLE {
                 if let Some(pos) = self.title_requests.iter().position(|(id, _)| *id == request_id) {
@@ -442,6 +494,7 @@ impl App {
                         }
                     }
                     ApiEvent::Local(_) => unreachable!("Local handled above"),
+                    ApiEvent::ModelsList { .. } => unreachable!("ModelsList handled above"),
                 }
                 continue;
             }
@@ -504,6 +557,7 @@ impl App {
                     self.status = format!("Request failed: {}", truncate(&error, 80));
                 }
                 ApiEvent::Local(_) => unreachable!("Local handled above"),
+                ApiEvent::ModelsList { .. } => unreachable!("ModelsList handled above"),
             }
         }
     }
@@ -1494,63 +1548,46 @@ impl App {
         self.lines.push(ChatLine { text, kind });
     }
 
-    /// Well-known model ids offered in the picker per provider.
-    fn curated_models(kind: ProviderKind) -> Vec<String> {
-        let list: &[&str] = match kind {
-            ProviderKind::OpenAi => &["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1", "o4-mini"],
-            ProviderKind::Anthropic => &[
-                "claude-3-5-haiku-latest",
-                "claude-3-5-sonnet-latest",
-                "claude-3-7-sonnet-latest",
-            ],
-            ProviderKind::OpenRouter => &[
-                "openai/gpt-4o-mini",
-                "anthropic/claude-3-5-haiku-latest",
-                "google/gemini-2.0-flash",
-                "deepseek/deepseek-chat",
-                "meta-llama/llama-3.3-70b-instruct",
-            ],
-            ProviderKind::Google => &[
-                "gemini-2.0-flash",
-                "gemini-2.0-flash-lite",
-                "gemini-1.5-flash",
-                "gemini-1.5-pro",
-            ],
-            ProviderKind::Meta => &[
-                "Llama-4-Maverick-17B-128E-Instruct-FP8",
-                "Llama-4-Scout-17B-16E-Instruct-FP8",
-                "Llama-3.3-70B-Instruct",
-            ],
-            ProviderKind::Mistral => &[
-                "mistral-small-latest",
-                "mistral-medium-latest",
-                "open-mistral-nemo",
-                "codestral-latest",
-            ],
-            ProviderKind::DeepSeek => &["deepseek-chat", "deepseek-reasoner"],
-            ProviderKind::Xai => &["grok-4", "grok-3-mini", "grok-3"],
-            ProviderKind::Alibaba => &["qwen-plus", "qwen-turbo", "qwen-max"],
-            ProviderKind::Custom(_) => &[],
-        };
-        list.iter().map(|s| s.to_string()).collect()
-    }
-
+    /// Models offered in the picker for a provider: the user's own
+    /// configured model first (always visible, even if the provider's
+    /// list doesn't contain it), then the REAL list fetched from the
+    /// provider's `/models` endpoint. No hardcoded presets — accounts
+    /// with hundreds of models (e.g. OpenRouter) show all of them.
     fn model_items_for(&self, kind: ProviderKind) -> Vec<String> {
         let mut items = Vec::new();
         let current = self.config.provider(kind).model.trim().to_string();
         if !current.is_empty() {
             items.push(current);
         }
-        let fallback = kind.default_model();
-        if !fallback.is_empty() && !items.iter().any(|m| m == fallback) {
-            items.push(fallback.to_string());
-        }
-        for m in Self::curated_models(kind) {
-            if !items.contains(&m) {
-                items.push(m);
+        if let Some(models) = self.models_cache.get(&kind) {
+            for m in models {
+                if !items.contains(m) {
+                    items.push(m.clone());
+                }
             }
         }
         items
+    }
+
+    /// Start a background `/models` fetch for a provider unless we already
+    /// have its real list or a fetch is in flight. No-op without a key/URL.
+    fn ensure_models_fetch(&mut self, kind: ProviderKind) {
+        if self.models_cache.contains_key(&kind) || self.models_loading.contains(&kind) {
+            return;
+        }
+        let key = self.config.provider(kind).api_key.trim().to_string();
+        let base = self.config.base_url(kind);
+        if key.is_empty() || base.trim().is_empty() {
+            return;
+        }
+        self.models_loading.insert(kind);
+        self.models_errors.remove(&kind);
+        crate::api::spawn_models_request(self.api_tx.clone(), kind, key, base);
+        if self.picker.as_ref().map(|p| p.provider) == Some(kind) {
+            self.status =
+                "Fetching models from the provider\u{2026} (or type a name in Filter)."
+                    .to_string();
+        }
     }
 
     pub fn open_model_picker(&mut self) {
@@ -1563,6 +1600,15 @@ impl App {
             selected: 0,
         });
         self.status = "Choose a model — Enter selects, Tab switches provider.".to_string();
+        if self.models_cache.contains_key(&provider) {
+            // Real list already loaded; ensure_models_fetch is a no-op and
+            // the status above stands.
+        } else if self.config.provider(provider).api_key.trim().is_empty() {
+            self.status =
+                "No API key for this provider yet — set one with /keys, or type a model name."
+                    .to_string();
+        }
+        self.ensure_models_fetch(provider);
     }
 
     /// Models visible in the picker after applying the filter.
@@ -1600,6 +1646,7 @@ impl App {
             picker.items = items;
             picker.selected = 0;
         }
+        self.ensure_models_fetch(provider);
     }
 
     fn picker_select(&mut self) {
@@ -2480,11 +2527,16 @@ impl App {
             provider.model = model;
         }
         self.config.active_provider = kind.id().to_string();
+        // Key/URL changed: any cached model list for this provider is stale.
+        self.models_cache.remove(&kind);
+        self.models_errors.remove(&kind);
 
         match Config::save(&self.config) {
             Ok(path) => {
                 self.mode = Mode::Normal;
                 self.status = format!("API key saved to {}", path.display());
+                // Warm the real model list in the background for the picker.
+                self.ensure_models_fetch(kind);
             }
             Err(err) => self.setup.error = Some(err),
         }

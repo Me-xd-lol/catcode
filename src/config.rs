@@ -9,7 +9,7 @@ pub const LEGACY2_CONFIG_DIR: &str = ".krypton";
 pub const CONFIG_FILE: &str = "config.toml";
 
 /// Which AI provider the agent talks to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProviderKind {
     OpenAi,
     Anthropic,
