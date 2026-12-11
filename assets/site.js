@@ -234,5 +234,200 @@
     pre.appendChild(btn);
   });
 
+  // Language switching: English is the default (and the no-JS content);
+  // Russian is opt-in via the toggle and remembered in localStorage.
+  // Original markup is captured on load so switching back is exact.
+  var RU = {
+    __title: "CatCode CLI: крошечный терминальный ИИ-агент",
+    heroTitle: ["CatCode CLI<br><span class=\"dim2\">Готов к работе. Прямо сейчас.</span>"],
+    heroSub: ["Повседневное кодирование, скрипты или свои агенты: всё начинается здесь.<br>Открытый исходный код, без аккаунтов и серверов. Один статический бинарник."],
+    heroGh: ["Исходный код на GitHub"],
+    heroDl: ["Скачать CatCode"],
+    tsLabel: ["Пример сессии"],
+    navLinks: ["Обзор", "Быстрый старт", "Возможности", "Команды", "Вопросы"],
+    qsTitle: ["Быстрый старт"],
+    qsLead: ["Одна команда устанавливает CatCode v1.0.8, добавляет <code>catcode</code> в PATH и записывает секрет для сброса к заводским настройкам. Предпочитаете ручную загрузку? Таблица ниже содержит бинарники для каждой ОС."],
+    qsH3: ["Установка одной командой", "Скачать бинарник напрямую", "Первый запуск", "Linux", "Обновление и удаление", "Сборка из исходников"],
+    qsThen: ["Затем откройте <b>новый</b> терминал, выполните <code>cd</code> в папку проекта и введите <code>catcode</code>, как в opencode."],
+    qsDlLead: ["Без установщика и аккаунтов. Скачайте файл для своей платформы, сделайте его исполняемым (Linux/macOS) и запустите в терминале."],
+    dlTh: ["Платформа", "Файл", "Скачать"],
+    dlWinDesc: ['<span class="fname">catcode-windows-x86_64.exe</span><br><span style="color:var(--dim);font-size:.88rem">Запускается в любом терминале: PowerShell, Windows Terminal или cmd.</span>'],
+    dlLinuxDesc: ['<span class="fname">catcode-linux-x86_64</span><br><span style="color:var(--dim);font-size:.88rem">Установите в <code>~/.local/bin</code>. Ручные шаги ниже.</span>'],
+    dlMacDesc: ['<span class="fname">catcode-macos-arm64</span><br><span style="color:var(--dim);font-size:.88rem"><code>chmod +x catcode-macos-arm64</code>, затем запустите.</span>'],
+    dlBtn: ["Скачать", "Скачать", "Скачать"],
+    youOs: ["Ваша ОС", "Ваша ОС", "Ваша ОС"],
+    stepH: ["Получить бинарник", "Запустить", "Подключить провайдера", "Просто печатайте"],
+    stepP: [
+      "Используйте установщик одной командой выше, скачайте файл для своей платформы из таблицы или соберите из исходников ниже.",
+      "Windows: установщик регистрирует команду <code>catcode</code> через .cmd-обёртку, или запускайте <code>.\\catcode-windows-x86_64.exe</code> напрямую. Linux/macOS: выполните <code>chmod +x</code> для файла, затем <code>./&lt;file&gt;</code>.",
+      "При первом запуске открывается настройка: выберите провайдера клавишей Tab, вставьте API-ключ (скрытый ввод), подтвердите базовый URL и модель, нажмите Enter. В любой момент вернуться можно командой <code>/keys</code>. Выбор модели загружает реальный список моделей вашего провайдера.",
+      "Введите запрос и нажмите Enter. Введите <code>/</code>, чтобы открыть список команд: имена и аргументы дополняются клавишами Tab и стрелками."
+    ],
+    qsLinuxP: ["Linux-сборка — это один статический бинарник без установщика и зависимостей, кроме терминала. Установите его в PATH:"],
+    qsDesktopP: ["Необязательный значок на рабочем столе (использует иконку приложения из папки <code>icons/</code> в репозитории):"],
+    qsConfigP: ["Конфиг хранится в <code>~/.catcode/config.toml</code>; агенты в <code>~/.catcode/agents/</code>, скиллы в <code>~/.catcode/skills/</code>. Секрет сброса <code>/erase</code> работает так же, как на Windows: экспортируйте любую переменную из 24 буквенно-цифровых символов, значение которой состоит ровно из 4 цифр."],
+    qsUp1: ["Начиная с v1.0.4, введите <code>/update</code> внутри CatCode, и программа сама установит новейший релиз. В Windows старый бинарник на время замены сохраняется как <code>catcode.old</code> и удаляется автоматически при следующем запуске CatCode."],
+    qsUp2: ["Старая сборка без <code>/update</code>? Обновляйтесь вручную: скачайте новый бинарник и замените старый файл. CatCode — это один статический бинарник без установщика и регистрации в системе, поэтому замена файла — это и есть обновление, а ваш конфиг в <code>~/.catcode/config.toml</code> при этом не затрагивается."],
+    qsUp3: ["Удаление такое же простое: удалите бинарный файл (а для установок через setup.ps1 — и его папку). При желании также удалите <code>~/.catcode</code>, чтобы стереть ключи и настройки. Переменная окружения с секретом сброса, записанная установщиком, безвредна, если её оставить."],
+    qsSourceP: ['Требуется стабильный тулчейн Rust. Нужна старая версия? Смотрите <a href="https://github.com/Me-xd-lol/catcode/releases">все релизы</a>.'],
+    qsSecretP: ["Конфиг хранится в <code>~/.catcode/config.toml</code>: относитесь к нему как к секрету, потому что API-ключи лежат там в открытом виде."],
+    featTitle: ["Возможности"],
+    featLead: ["Всё ниже работает уже сегодня, в одном статическом бинарнике, без аккаунтов и телеметрии."],
+    featDt: [
+      "<code>/build</code>, который собирает",
+      "Все провайдеры и ваш собственный",
+      "Отмена через <code>/rewind</code>",
+      "Агенты и скиллы",
+      "Инструменты MCP",
+      "Вкладки, которые именуются сами",
+      "Отменяемо, всегда",
+      "Память",
+      "Темы и наблюдающий кот"
+    ],
+    featDd: [
+      "Опишите приложение; CatCode улучшит запрос, получит от ИИ реальные файлы, запишет их на диск, выполнит <code>cargo build</code> и покажет настоящий результат проверки в чате.",
+      "OpenAI, Anthropic, OpenRouter, Google, Meta, Mistral, DeepSeek, xAI и Alibaba встроены, плюс неограниченное число своих OpenAI-совместимых провайдеров через <code>/customadd</code>, у каждого свои ключ, URL и модель. Выбор модели загружает реальный список моделей вашего аккаунта у провайдера.",
+      "Каждая сборка сначала сохраняет снимки перезаписываемых файлов. Одна команда удаляет созданное и восстанавливает заменённое.",
+      "Markdown-профили в <code>AGENTS/</code> и <code>SKILLS/</code>: наборы инструкций с переопределением модели и усилия, переключаются на лету и подмешиваются в каждый запрос.",
+      "Подключайте серверы Model Context Protocol по stdio; их инструменты становятся функциями, доступными модели прямо посреди разговора, и выполняются локально в ограниченном цикле.",
+      "Несколько чатов с кликабельными вкладками, заголовки от ИИ, ветвление через <code>/fork</code> и закрытие по <code>Ctrl+Esc</code>.",
+      "<code>Esc</code> отменяет любой выполняющийся ответ (поздний ответ выбрасывается), <code>Ctrl+C</code> никогда не выйдет из приложения, а побочные вопросы <code>/btw</code> работают параллельно с основной задачей.",
+      "Скажите «запомни, что …» в чате или используйте <code>/memory</code>: факты хранятся в конфиге и отправляются ИИ в следующих запросах.",
+      "Одиннадцать тем (mono по умолчанию), центрированный белый кот, который читает ваш ввод и следит за работой ИИ, и сброс к заводским настройкам под защитой секрета, который никогда не попадает в конфиг."
+    ],
+    cmdTitle: ["Команды и клавиши"],
+    cmdLead: ["Введите <code>/</code> в строке запроса для живого дополнения: сначала имена команд, затем аргументы (папки для <code>/cd</code>, темы для <code>/theme</code>, уровни для <code>/effort</code>…)."],
+    cmdTh: ["Команда / клавиша", "Действие"],
+    cmdAction: [
+      "Выбор модели с реальным списком вашего провайдера или напрямую: <code>/model &lt;name&gt;</code>",
+      "Усилие рассуждения: low, medium, high, xhigh, max",
+      "Одиннадцать тем: midnight, dracula, solar, amber, forest, mono (по умолчанию), ocean, crimson, violet, ember, arctic",
+      "Сменить рабочую папку (дополнение папок; <code>OK</code> подтверждает)",
+      "Настройка API / центр настроек",
+      "Добавить своего провайдера со своими ключом, URL и моделью",
+      "Управление профилями агентов и скиллами знаний",
+      "Серверы MCP: добавить, удалить, список, инструменты",
+      "Улучшить запрос, затем по-настоящему собрать приложение",
+      "Побочный вопрос, пока ИИ работает",
+      "Новая вкладка чата / ветвление текущего чата",
+      "Список, добавить, забыть, очистить или переключить постоянную память",
+      "Отменить последнюю сборку <code>/build</code> из снимка",
+      "Режим без отвлечений (скрывает маскота)",
+      "Сброс к заводским настройкам (код из переменной окружения и подтверждение)",
+      "Посмотреть или изменить системный промпт. Сохраняется в конфиг и применяется со следующего сообщения",
+      "Проверить новые релизы CatCode на GitHub и установить обновление",
+      "Переключить захват мыши. Выключенный режим позволяет выделять текст и копировать Ctrl+C в терминале",
+      "Очистить чат, список команд, выход",
+      "Отменить выполняющийся ответ (или очистить ввод, когда простаивает)",
+      "Новая вкладка / переключение вкладок (клик по вкладке или её ✕ закрывает)",
+      "Вызвать отправленные запросы и команды",
+      "Прокрутка чата"
+    ],
+    faqTitle: ["Вопросы и ответы"],
+    faqQ: [
+      "Где хранятся мои API-ключи?",
+      "Можно ли отменить выполняющийся ответ?",
+      "Какие провайдеры работают?",
+      "Как работает секрет сброса к заводским настройкам?",
+      "Работает ли офлайн или из исходников?"
+    ],
+    faqA: [
+      "В <code>~/.catcode/config.toml</code> на вашем компьютере, в открытом виде. Это компромисс, на который идут все локальные CLI. Не коммитьте этот файл и ротируйте ключи, если он когда-нибудь утечёт. Строка состояния никогда не показывает ключи.",
+      "Да. Нажмите <code>Esc</code>, пока ИИ думает. Поздний ответ будет выброшен, а не попадёт в чат. <code>Ctrl+C</code> не выйдет из приложения, поэтому копирование текста из терминала остаётся безопасным; выход — по <code>Ctrl+Q</code>.",
+      "OpenAI, Anthropic, OpenRouter, Google (Gemini), Meta (Llama API), Mistral, DeepSeek, xAI и Alibaba (Qwen) из коробки, плюс неограниченное число своих OpenAI-совместимых эндпоинтов через <code>/customadd</code>. Переключайте или добавляйте их в любой момент через <code>/keys</code>.",
+      "<code>/erase</code> стирает конфиг до состояния первого запуска, но только после ввода 4-значного кода, который живёт в случайно названной переменной окружения на вашем компьютере и никогда в самом конфиге. Запустите <code>setup.ps1</code> один раз (Windows), чтобы его записать; скрипт покажет только имя переменной, никогда сам код.",
+      "Для чата нужен HTTPS-доступ к API вашего провайдера, но из исходников всё собирается полностью офлайн через <code>cargo build --release</code> после загрузки зависимостей. Локальные OpenAI-совместимые серверы (Ollama, LM Studio) тоже работают как свои провайдеры."
+    ],
+    footHome: ["Главная"]
+  };
+  var OS_LABELS = {
+    win: ["Download for Windows", "Скачать для Windows"],
+    linux: ["Download for Linux", "Скачать для Linux"],
+    mac: ["Download for macOS", "Скачать для macOS"]
+  };
+  var I18N_MAP = [
+    ["heroTitle", ".hero-title"],
+    ["heroSub", ".hero-sub"],
+    ["heroGh", ".hero-cta .secondary"],
+    ["tsLabel", ".ts-label"],
+    ["navLinks", ".topnav a[data-scroll-link]"],
+    ["qsTitle", "#quickstart h2"],
+    ["qsLead", "#quickstart .lead"],
+    ["qsH3", "#quickstart > h3"],
+    ["qsThen", "#qs-then"],
+    ["qsDlLead", "#qs-dl-lead"],
+    ["dlTh", "#quickstart table thead th"],
+    ["dlWinDesc", "#dl-win td:nth-child(2)"],
+    ["dlLinuxDesc", "#dl-linux td:nth-child(2)"],
+    ["dlMacDesc", "#dl-mac td:nth-child(2)"],
+    ["dlBtn", "#quickstart table .btn.small"],
+    ["youOs", ".you-os"],
+    ["stepH", "#quickstart .step h3"],
+    ["stepP", "#quickstart .step p"],
+    ["qsLinuxP", "#qs-linux-p"],
+    ["qsDesktopP", "#qs-desktop-p"],
+    ["qsConfigP", "#qs-config-p"],
+    ["qsUp1", "#qs-up1"],
+    ["qsUp2", "#qs-up2"],
+    ["qsUp3", "#qs-up3"],
+    ["qsSourceP", "#qs-source-p"],
+    ["qsSecretP", "#qs-secret-p"],
+    ["featTitle", "#features h2"],
+    ["featLead", "#features .lead"],
+    ["featDt", ".feat dt"],
+    ["featDd", ".feat dd"],
+    ["cmdTitle", "#commands h2"],
+    ["cmdLead", "#commands .lead"],
+    ["cmdTh", "#commands thead th"],
+    ["cmdAction", "#commands tbody tr td:last-child"],
+    ["faqTitle", "#faq h2"],
+    ["faqQ", "#faq summary"],
+    ["faqA", "#faq details p"],
+    ["footHome", "footer a[href=\"#overview\"]"]
+  ];
+  var EN_ORIG = { __title: document.title };
+  I18N_MAP.forEach(function (pair) {
+    EN_ORIG[pair[0]] = Array.prototype.map.call(
+      document.querySelectorAll(pair[1]),
+      function (el) { return el.innerHTML; }
+    );
+  });
+  var cmdRows = document.querySelectorAll("#commands tbody tr");
+  var EN_cmdHist = cmdRows[20] ? cmdRows[20].cells[0].innerHTML : "";
+  var EN_cmdPgup = cmdRows[22] ? cmdRows[22].cells[0].innerHTML : "";
+  var langToggle = document.getElementById("lang-toggle");
+  var currentLang = "en";
+  function applyLang(lang) {
+    var ru = lang === "ru";
+    I18N_MAP.forEach(function (pair) {
+      var els = document.querySelectorAll(pair[1]);
+      els.forEach(function (el, i) {
+        var ruVal = RU[pair[0]] ? RU[pair[0]][i] : undefined;
+        var v = ru && ruVal !== undefined ? ruVal : EN_ORIG[pair[0]][i];
+        if (v !== undefined) el.innerHTML = v;
+      });
+    });
+    if (cmdRows[20]) cmdRows[20].cells[0].innerHTML = ru ? "<code>↑</code> / <code>↓</code> история" : EN_cmdHist;
+    if (cmdRows[22]) cmdRows[22].cells[0].innerHTML = ru ? "<code>PgUp</code>/<code>PgDn</code>, колесо мыши" : EN_cmdPgup;
+    var hero = document.getElementById("hero-dl");
+    if (hero) {
+      hero.textContent = key && OS_LABELS[key] ? OS_LABELS[key][ru ? 1 : 0] : ru ? RU.heroDl[0] : "Download CatCode";
+    }
+    document.documentElement.lang = lang;
+    document.title = ru ? RU.__title : EN_ORIG.__title;
+    if (langToggle) langToggle.textContent = ru ? "EN" : "RU";
+    try { localStorage.setItem("catcode-lang", lang); } catch (e) {}
+    currentLang = lang;
+  }
+  if (langToggle) {
+    var savedLang = null;
+    try { savedLang = localStorage.getItem("catcode-lang"); } catch (e) {}
+    if (savedLang === "ru") applyLang("ru");
+    langToggle.addEventListener("click", function () {
+      applyLang(currentLang === "ru" ? "en" : "ru");
+      moveIndicator(true);
+    });
+  }
+
   // Theme switching removed: the site is dark-only, like the app default.
 })();

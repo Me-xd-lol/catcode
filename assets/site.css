@@ -77,6 +77,12 @@
   .topnav a { position: relative; z-index: 1; color: var(--dim); text-decoration: none; font-size: .93rem; padding: .55rem .8rem; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; border-radius: 6px; transition: color .18s ease; }
   .topnav a:hover { color: var(--text); }
   .topnav a[aria-current="page"] { color: var(--text); font-weight: 650; }
+  .lang-btn {
+    position: relative; z-index: 1; background: none; border: 1px solid var(--border-strong);
+    color: var(--text); border-radius: 6px; min-height: 44px; padding: .55rem .7rem;
+    font-size: .85rem; font-weight: 700; align-self: center;
+  }
+  .lang-btn:hover { border-color: var(--accent); }
 
   /* panels */
   .landing { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.25rem 3.5rem; }

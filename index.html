@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/icon-nbg.png">
 <link rel="apple-touch-icon" href="assets/icon-nbg.png">
 <meta name="theme-color" content="#050505">
-<link rel="stylesheet" href="assets/site.css?v=3">
+<link rel="stylesheet" href="assets/site.css?v=4">
 </head>
 <body>
 <div class="blob blob-a" aria-hidden="true"></div>
@@ -28,6 +28,8 @@
         <a href="#commands" data-scroll-link="commands">Commands</a>
         <a href="#faq" data-scroll-link="faq">FAQ</a>
         <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
+        <a href="https://t.me/+lbNIS4ylNsY5YzI6" target="_blank" rel="noopener">Telegram</a>
+        <button class="lang-btn" id="lang-toggle" type="button" aria-label="Переключить язык / Switch language">RU</button>
       </span>
     </nav>
   </div>
@@ -84,10 +86,10 @@
         <div class="cmd-title">macOS</div>
         <pre class="block"><code>curl -fsSL https://raw.githubusercontent.com/Me-xd-lol/catcode/main/install.sh | sh</code></pre>
       </div>
-      <p style="color:var(--dim)">Then open a <b>new</b> terminal, <code>cd</code> to any project
+      <p id="qs-then" style="color:var(--dim)">Then open a <b>new</b> terminal, <code>cd</code> to any project
         folder, and type <code>catcode</code>, just like opencode.</p>
       <h3>Download the binary directly</h3>
-      <p style="color:var(--dim)">No installer, no account. Download the file for your
+      <p id="qs-dl-lead" style="color:var(--dim)">No installer, no account. Download the file for your
         platform, make it executable (Linux/macOS), and run it in a terminal.</p>
       <table>
         <thead><tr><th scope="col">Platform</th><th scope="col">File</th><th scope="col" style="width:11rem">Download</th></tr></thead>
@@ -136,13 +138,13 @@
         </div>
       </div>
       <h3>Linux</h3>
-      <p style="color:var(--dim)">The Linux build is a single static binary, no installer,
+      <p id="qs-linux-p" style="color:var(--dim)">The Linux build is a single static binary, no installer,
         no dependencies beyond a terminal. Install it onto your <code>PATH</code>:</p>
       <pre class="block"><code>chmod +x catcode-linux-x86_64
 mkdir -p ~/.local/bin
 mv catcode-linux-x86_64 ~/.local/bin/catcode
 catcode</code></pre>
-      <p style="color:var(--dim)">Optional desktop launcher (uses the app icon from the repo's <code>icons/</code> folder):</p>
+      <p id="qs-desktop-p" style="color:var(--dim)">Optional desktop launcher (uses the app icon from the repo's <code>icons/</code> folder):</p>
       <pre class="block"><code>mkdir -p ~/.local/share/applications ~/.local/share/icons
 cp icon-nbg.png ~/.local/share/icons/catcode.png
 cat &gt; ~/.local/share/applications/catcode.desktop &lt;&lt;'EOF'
@@ -154,33 +156,33 @@ Terminal=true
 Type=Application
 Categories=Development;Utility;
 EOF</code></pre>
-      <p style="color:var(--dim)">Config lives in <code>~/.catcode/config.toml</code>;
+      <p id="qs-config-p" style="color:var(--dim)">Config lives in <code>~/.catcode/config.toml</code>;
         agents in <code>~/.catcode/agents/</code>, skills in <code>~/.catcode/skills/</code>.
         The <code>/erase</code> reset secret works the same way as on Windows:
         export any 24-alphanumeric-character variable whose value is exactly 4 digits.</p>
       <h3>Upgrading and uninstalling</h3>
-      <p style="color:var(--dim)">From v1.0.4 on, type <code>/update</code> inside CatCode
+      <p id="qs-up1" style="color:var(--dim)">From v1.0.4 on, type <code>/update</code> inside CatCode
         and it installs the newest release by itself. On Windows the old binary
         is kept as <code>catcode.old</code> during the swap and deleted
         automatically the next time CatCode starts.</p>
-      <p style="color:var(--dim)">Older build without <code>/update</code>? Upgrade
+      <p id="qs-up2" style="color:var(--dim)">Older build without <code>/update</code>? Upgrade
         manually: download the new binary and replace the old file. CatCode is a
         single static binary with no installer and no system registration, so
         replacing the file is the whole upgrade, and your config in
         <code>~/.catcode/config.toml</code> is not touched.</p>
-      <p style="color:var(--dim)">Uninstalling is just as simple: delete the binary
+      <p id="qs-up3" style="color:var(--dim)">Uninstalling is just as simple: delete the binary
         (and, for setup.ps1 installs, its install folder). Optionally also
         delete <code>~/.catcode</code> to wipe keys and settings. The
         factory-reset environment variable planted by the installer is
         harmless if left behind.</p>
       <h3>Build from source</h3>
-      <p style="color:var(--dim)">Requires a stable Rust toolchain. Prefer an older
+      <p id="qs-source-p" style="color:var(--dim)">Requires a stable Rust toolchain. Prefer an older
         version? See <a href="https://github.com/Me-xd-lol/catcode/releases">all releases</a>.</p>
       <pre class="block"><code>git clone https://github.com/Me-xd-lol/catcode.git
 cd catcode
 cargo build --release
 <span class="dim"># run target/release/catcode (Windows: .\target\release\catcode.exe)</span></code></pre>
-      <p style="color:var(--dim)">Config is stored in <code>~/.catcode/config.toml</code>:
+      <p id="qs-secret-p" style="color:var(--dim)">Config is stored in <code>~/.catcode/config.toml</code>:
         treat it like a secret, since API keys live there in plaintext.</p>
     </section>
 
@@ -278,6 +280,7 @@ cargo build --release
       <span>
         <a href="#overview" data-scroll-link="overview">Home</a>
         <a href="#quickstart" data-scroll-link="quickstart">Quick Start</a>
+        <a href="https://t.me/+lbNIS4ylNsY5YzI6" target="_blank" rel="noopener">Telegram</a>
         <a href="https://github.com/Me-xd-lol/catcode">GitHub</a>
       </span>
     </footer>
