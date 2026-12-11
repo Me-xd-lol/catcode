@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "catcode-cli"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "crossterm",
  "dirs",

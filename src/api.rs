@@ -209,7 +209,16 @@ pub fn spawn_update(tx: Sender<ApiEvent>) {
                     report(line);
                 }
             }
-            Err(err) => report(format!("Update failed: {err}")),
+            Err(err) => {
+                if err.contains("rate limit") {
+                    report(
+                        "Update failed: GitHub rate-limited this network's shared IP. Wait a few minutes and try /update again, or download the new binary manually from the releases page."
+                            .to_string(),
+                    );
+                } else {
+                    report(format!("Update failed: {}", truncate(&err, 220)));
+                }
+            }
         }
     });
 }
@@ -217,20 +226,10 @@ pub fn spawn_update(tx: Sender<ApiEvent>) {
 fn run_update() -> Result<Vec<String>, String> {
     let mut lines = Vec::new();
     let agent = build_agent()?;
-    let release: Value = agent
-        .get("https://api.github.com/repos/Me-xd-lol/catcode/releases/latest")
-        .set("User-Agent", "catcode-cli")
-        .set("Accept", "application/vnd.github+json")
-        .timeout(Duration::from_secs(30))
-        .call()
-        .map_err(|e| http_error("https://api.github.com/repos/Me-xd-lol/catcode/releases/latest", e))?
-        .into_json()
-        .map_err(|e| format!("invalid JSON from GitHub releases: {e}"))?;
-    let tag = release
-        .get("tag_name")
-        .and_then(|v| v.as_str())
-        .ok_or("latest release has no tag_name")?
-        .to_string();
+    // No api.github.com: unauthenticated API calls share a 60/hour limit
+    // per IP, which shared/NAT networks exhaust easily (HTTP 403).
+    // The web redirect endpoint is not API-rate-limited the same way.
+    let tag = fetch_latest_tag(&agent)?;
     let latest = tag.trim_start_matches('v');
     let current = env!("CARGO_PKG_VERSION");
     if !is_newer_version(latest, current) {
@@ -240,18 +239,9 @@ fn run_update() -> Result<Vec<String>, String> {
     lines.push(format!("Update available: v{current} -> {tag}. Downloading\u{2026}"));
     let asset_name = expected_asset_name()
         .ok_or_else(|| format!("no release asset for {}/{}", std::env::consts::OS, std::env::consts::ARCH))?;
-    let url = release
-        .get("assets")
-        .and_then(|a| a.as_array())
-        .and_then(|assets| {
-            assets
-                .iter()
-                .find(|a| a.get("name").and_then(|n| n.as_str()) == Some(asset_name))
-                .and_then(|a| a.get("browser_download_url"))
-                .and_then(|u| u.as_str())
-                .map(|s| s.to_string())
-        })
-        .ok_or_else(|| format!("release {tag} has no asset named {asset_name}"))?;
+    let url = format!(
+        "https://github.com/Me-xd-lol/catcode/releases/download/{tag}/{asset_name}"
+    );
     let dest = std::env::temp_dir().join(format!(
         "catcode-update-{}{}",
         std::process::id(),
@@ -275,13 +265,47 @@ fn expected_asset_name() -> Option<&'static str> {
     }
 }
 
+/// Latest release tag via the web redirect: GET /releases/latest answers
+/// with a 302 to /releases/tag/vX.Y.Z, and ureq hands back the final URL.
+fn fetch_latest_tag(agent: &ureq::Agent) -> Result<String, String> {
+    let url = "https://github.com/Me-xd-lol/catcode/releases/latest";
+    let resp = agent
+        .get(url)
+        .set("User-Agent", "catcode-cli")
+        .timeout(Duration::from_secs(30))
+        .call()
+        .map_err(|e| http_error_short(url, e))?;
+    let final_url = resp.get_url().to_string();
+    let tag = final_url.trim_end_matches('/').rsplit('/').next().unwrap_or("");
+    if tag.starts_with('v') && tag.contains('.') {
+        Ok(tag.to_string())
+    } else {
+        Err(format!("unexpected redirect from GitHub releases: {final_url}"))
+    }
+}
+
+/// Like http_error but never dumps raw response bodies (HTML pages or
+/// JSON) into the chat; only a clean extracted message or the status.
+fn http_error_short(url: &str, err: ureq::Error) -> String {
+    match err {
+        ureq::Error::Status(code, resp) => {
+            let body = resp.into_string().unwrap_or_default();
+            match extract_error_message(&body) {
+                Some(msg) => format!("HTTP {code}: {}", truncate(&msg, 160)),
+                None => format!("HTTP {code} from {url}"),
+            }
+        }
+        ureq::Error::Transport(t) => format!("request to {url} failed: {t}"),
+    }
+}
+
 fn download_to_file(agent: &ureq::Agent, url: &str, dest: &std::path::Path) -> Result<(), String> {
     let resp = agent
         .get(url)
         .set("User-Agent", "catcode-cli")
         .timeout(Duration::from_secs(300))
         .call()
-        .map_err(|e| http_error(url, e))?;
+        .map_err(|e| http_error_short(url, e))?;
     let mut reader = resp.into_reader();
     let mut file = std::fs::File::create(dest)
         .map_err(|e| format!("create {}: {e}", dest.display()))?;
