@@ -3,6 +3,7 @@ use ratatui::style::{Color, Modifier, Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, Padding, Paragraph, Wrap};
 use ratatui::Frame;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use crate::app::{marquee_text, App, ArgSuggestion, HitAction, LineKind, Mode, ResetStage, SetupField};
 use crate::config::ProviderKind;
@@ -787,24 +788,28 @@ fn chat_lines(app: &App, width: usize) -> Vec<Line<'static>> {
         if i > 0 {
             lines.push(Line::from(""));
         }
-        let (prefix, label_style, text_style) = match msg.kind {
+        let (prefix, label_style, text_style, code_style) = match msg.kind {
             LineKind::User => (
                 "\u{203a} ",
                 Style::new().fg(theme.text).bold(),
+                Style::new().fg(theme.text),
                 Style::new().fg(theme.text),
             ),
             LineKind::Assistant => (
                 "\u{25c6} ",
                 Style::new().fg(theme.accent).bold(),
                 Style::new().fg(theme.text),
+                Style::new().fg(theme.user),
             ),
             LineKind::Error => (
                 "\u{2717} ",
                 Style::new().fg(theme.error).bold(),
                 Style::new().fg(theme.error),
+                Style::new().fg(theme.error),
             ),
             LineKind::Info => (
                 "\u{25cf} ",
+                Style::new().fg(theme.dim),
                 Style::new().fg(theme.dim),
                 Style::new().fg(theme.dim),
             ),
@@ -812,11 +817,198 @@ fn chat_lines(app: &App, width: usize) -> Vec<Line<'static>> {
                 "\u{2194} ",
                 Style::new().fg(theme.user).bold(),
                 Style::new().fg(theme.text),
+                Style::new().fg(theme.user),
             ),
         };
-        lines.extend(wrap_text(prefix, label_style, &msg.text, width, text_style));
+        lines.extend(wrap_message(
+            prefix,
+            label_style,
+            &msg.text,
+            width,
+            text_style,
+            code_style,
+        ));
     }
     lines
+}
+
+/// Clean AI output for rendering: strip ANSI escapes and control chars,
+/// drop zero-width joiners/variation selectors (they make emoji sequences
+/// render as a row of tofu/wide boxes), normalize NBSP, expand tabs.
+fn sanitize_chat_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    let mut col = 0usize;
+    while let Some(c) = chars.next() {
+        match c {
+            '\n' => {
+                out.push('\n');
+                col = 0;
+            }
+            '\t' => {
+                let n = 4 - (col % 4);
+                for _ in 0..n {
+                    out.push(' ');
+                }
+                col += n;
+            }
+            '\r' => {}
+            '\u{1b}' => {
+                // Swallow the whole escape sequence (CSI … final byte, or one char).
+                if chars.peek() == Some(&'[') {
+                    chars.next();
+                    for nc in chars.by_ref() {
+                        if ('\u{40}'..='\u{7e}').contains(&nc) {
+                            break;
+                        }
+                    }
+                } else {
+                    chars.next();
+                }
+            }
+            '\u{a0}' => {
+                out.push(' ');
+                col += 1;
+            }
+            // Zero-width space/joiners, variation selectors, keycap combiner:
+            // keeping them breaks terminal cell widths for emoji.
+            '\u{200b}' | '\u{200c}' | '\u{200d}' | '\u{fe0e}' | '\u{fe0f}' | '\u{20e3}' => {}
+            c if c.is_control() => {}
+            c => {
+                out.push(c);
+                col += UnicodeWidthChar::width(c).unwrap_or(0);
+            }
+        }
+    }
+    out
+}
+
+/// Render one chat message: the `◆`-style marker appears ONCE (first visual
+/// line), continuations align under an indent. Fenced code blocks lose their
+/// ``` fences and render indented in `code_style` (opening fence language
+/// becomes a dim label); inline `code` spans lose backticks and take
+/// `code_style`. Wrapping is by terminal cell width, so wide emoji wrap
+/// correctly instead of overflowing.
+fn wrap_message(
+    prefix: &str,
+    prefix_style: Style,
+    text: &str,
+    width: usize,
+    style: Style,
+    code_style: Style,
+) -> Vec<Line<'static>> {
+    let prefix_w = UnicodeWidthStr::width(prefix);
+    let indent = " ".repeat(prefix_w);
+    let clean = sanitize_chat_text(text);
+    let mut out: Vec<Line<'static>> = Vec::new();
+    let mut first_line = true;
+    let mut in_fence = false;
+
+    // Emit one wrapped chunk of (char, style) cells with the right label.
+    fn chunk_line(
+        label: String,
+        label_style: Style,
+        chunk: &[(char, Style)],
+    ) -> Line<'static> {
+        let mut spans = vec![Span::styled(label, label_style)];
+        let mut cur = String::new();
+        let mut cur_style: Option<Style> = None;
+        for (ch, st) in chunk {
+            if cur_style == Some(*st) {
+                cur.push(*ch);
+            } else {
+                if !cur.is_empty() {
+                    spans.push(Span::styled(std::mem::take(&mut cur), cur_style.unwrap()));
+                }
+                cur_style = Some(*st);
+                cur.push(*ch);
+            }
+        }
+        if !cur.is_empty() {
+            spans.push(Span::styled(cur, cur_style.unwrap()));
+        }
+        Line::from(spans)
+    }
+
+    for para in clean.split('\n') {
+        let trimmed = para.trim_start();
+        if let Some(rest) = trimmed.strip_prefix("```") {
+            if !in_fence {
+                in_fence = true;
+                let lang = rest.trim();
+                if !lang.is_empty() {
+                    let label = if first_line { prefix.to_string() } else { indent.clone() };
+                    let cells: Vec<(char, Style)> =
+                        lang.chars().map(|c| (c, code_style.add_modifier(Modifier::DIM))).collect();
+                    out.push(chunk_line(label, prefix_style, &cells));
+                    first_line = false;
+                }
+            } else {
+                in_fence = false;
+            }
+            continue;
+        }
+
+        // Build (char, style) cells for this paragraph.
+        let mut flat: Vec<(char, Style)> = Vec::new();
+        if in_fence {
+            flat.extend("  ".chars().map(|c| (c, code_style)));
+            flat.extend(para.chars().map(|c| (c, code_style)));
+        } else {
+            let mut in_code = false;
+            for seg in para.split('`') {
+                let s = if in_code { code_style } else { style };
+                flat.extend(seg.chars().map(|c| (c, s)));
+                in_code = !in_code;
+            }
+        }
+        if flat.is_empty() {
+            out.push(Line::from(""));
+            continue;
+        }
+
+        // Width-aware word wrap over the styled cells.
+        let avail = width.saturating_sub(prefix_w).max(1);
+        let mut rest: &[(char, Style)] = &flat;
+        loop {
+            let total: usize = rest.iter().map(|(c, _)| UnicodeWidthChar::width(*c).unwrap_or(0)).sum();
+            if total <= avail {
+                let label = if first_line { prefix.to_string() } else { indent.clone() };
+                out.push(chunk_line(label, prefix_style, rest));
+                first_line = false;
+                break;
+            }
+            let mut w = 0usize;
+            let mut take = 0usize;
+            let mut last_space: Option<usize> = None;
+            for (i, (ch, _)) in rest.iter().enumerate() {
+                let cw = UnicodeWidthChar::width(*ch).unwrap_or(0);
+                if w + cw > avail {
+                    break;
+                }
+                w += cw;
+                take = i + 1;
+                if *ch == ' ' {
+                    last_space = Some(i);
+                }
+            }
+            if take == 0 {
+                take = 1; // a single glyph wider than the available cells
+            }
+            let (chunk, next) = match last_space {
+                Some(sp) if sp > 0 => (&rest[..sp], &rest[sp + 1..]),
+                _ => (&rest[..take], &rest[take..]),
+            };
+            let label = if first_line { prefix.to_string() } else { indent.clone() };
+            out.push(chunk_line(label, prefix_style, chunk));
+            first_line = false;
+            rest = next;
+            if rest.is_empty() {
+                break;
+            }
+        }
+    }
+    out
 }
 
 /// Word-wrap `text` to `width` columns (counted in chars, which matches
@@ -1666,3 +1858,67 @@ fn render_effort_picker(f: &mut Frame, area: Rect, app: &App) {
     f.render_widget(Paragraph::new(lines), inner);
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn plain(lines: &[Line]) -> Vec<String> {
+        lines
+            .iter()
+            .map(|l| l.spans.iter().map(|s| s.content.as_ref()).collect::<String>())
+            .collect()
+    }
+
+    #[test]
+    fn marker_appears_once_per_message() {
+        let out = wrap_message(
+            "\u{25c6} ",
+            Style::new(),
+            "line one\nline two\nline three is quite a bit longer than the others here",
+            30,
+            Style::new(),
+            Style::new(),
+        );
+        let text = plain(&out).join("\n");
+        assert_eq!(text.matches('\u{25c6}').count(), 1, "got:\n{text}");
+        assert!(out[1].spans[0].content.starts_with("  "), "continuation indented: {:?}", out[1].spans[0].content);
+    }
+
+    #[test]
+    fn fences_are_removed_and_code_indented() {
+        let out = wrap_message(
+            "\u{25c6} ",
+            Style::new(),
+            "run:\n```bash\nls -R\ncargo build\n```\ndone `inline` ok",
+            40,
+            Style::new(),
+            Style::new(),
+        );
+        let text = plain(&out).join("\n");
+        assert!(!text.contains("```"), "fences leaked:\n{text}");
+        assert!(text.contains("bash"), "lang label kept:\n{text}");
+        assert!(text.contains("  ls -R"), "code indented:\n{text}");
+        assert!(text.contains("done inline ok"), "inline backticks stripped:\n{text}");
+    }
+
+    #[test]
+    fn emoji_and_ansi_do_not_break_width() {
+        // ZWJ family emoji + variation selector + raw ANSI color codes.
+        let dirty = "\u{1b}[31mhello \u{1f468}\u{200d}\u{1f469}\u{200d}\u{1f467} world \u{2764}\u{fe0f} this is a long line to wrap around somewhere";
+        let out = wrap_message("\u{25c6} ", Style::new(), dirty, 24, Style::new(), Style::new());
+        for line in &out {
+            let w: usize = line.spans.iter().map(|s| UnicodeWidthStr::width(s.content.as_ref())).sum();
+            assert!(w <= 24, "line wider than terminal ({w}): {:?}", line.spans.iter().map(|s| s.content.as_ref()).collect::<Vec<_>>());
+        }
+        let text = plain(&out).join("\n");
+        assert!(!text.contains('\u{1b}'), "ANSI leaked:\n{text}");
+        assert_eq!(text.matches('\u{25c6}').count(), 1);
+    }
+
+    #[test]
+    fn sanitize_strips_ansi_controls_and_zwj_but_keeps_newlines() {
+        let s = sanitize_chat_text("a\u{1b}[1mb\tc\u{200d}d\r\ne\u{7}");
+        assert_eq!(s, "ab  cd\ne"); // tab at col 2 pads to col 4 (2 spaces)
+    }
+}

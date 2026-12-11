@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "catcode-cli"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "crossterm",
  "dirs",
@@ -45,6 +45,7 @@ dependencies = [
  "serde",
  "serde_json",
  "toml",
+ "unicode-width 0.2.0",
  "ureq",
 ]
 

@@ -315,6 +315,9 @@ pub struct App {
     pub theme_picker: Option<usize>,
     /// Click targets from the last rendered frame.
     pub hit_zones: std::cell::RefCell<Vec<HitZone>>,
+    /// Whether terminal mouse capture is on (enables clickable tabs/wheel,
+    /// but blocks terminal text selection — F2 toggles it off for copying).
+    pub mouse_capture: bool,
     /// Real model lists fetched from each provider's `/models` endpoint,
     /// keyed by provider. Only ever populated from the provider itself —
     /// never from hardcoded presets.
@@ -402,6 +405,7 @@ impl App {
             settings_selected: 0,
             theme_picker: None,
             hit_zones: std::cell::RefCell::new(Vec::new()),
+            mouse_capture: true,
             models_cache: HashMap::new(),
             models_loading: HashSet::new(),
             models_errors: HashMap::new(),
@@ -1821,6 +1825,18 @@ impl App {
             self.should_quit = true;
             return;
         }
+        // F2 toggles mouse capture: OFF lets the terminal select/copy text
+        // natively (clickable tabs/wheel stop working until re-enabled).
+        if matches!(key.code, KeyCode::F(2)) {
+            self.mouse_capture = !self.mouse_capture;
+            self.status = if self.mouse_capture {
+                "Mouse capture ON — clickable tabs and wheel work again.".to_string()
+            } else {
+                "Mouse capture OFF — drag to select text, Ctrl+C copies. F2 re-enables the mouse."
+                    .to_string()
+            };
+            return;
+        }
         match self.mode {
             Mode::Setup => self.on_setup_key(key, ctrl),
             Mode::Normal => self.on_normal_key(key, ctrl),
@@ -2587,6 +2603,11 @@ impl App {
                         LineKind::Info,
                     );
                 }
+                self.push_line(
+                    "help",
+                    "Keys: F2 toggles mouse capture (OFF = select text and Ctrl+C to copy; Shift+drag also selects in most terminals) \u{b7} Esc cancels \u{b7} Ctrl+Q quits".to_string(),
+                    LineKind::Info,
+                );
                 self.status = "Type / then Tab or arrows to pick a command.".to_string();
             }
             "model" => {

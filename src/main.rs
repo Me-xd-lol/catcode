@@ -40,6 +40,9 @@ fn main() -> io::Result<()> {
 }
 
 fn run(terminal: &mut CatTerminal, mut app: App) -> io::Result<()> {
+    // Mouse capture state actually applied to the terminal (F2 toggles it
+    // so the user can select/copy text natively; see App::on_key).
+    let mut mouse_applied = true;
     loop {
         app.poll_api();
         terminal.draw(|frame| ui::draw(frame, &app))?;
@@ -59,6 +62,15 @@ fn run(terminal: &mut CatTerminal, mut app: App) -> io::Result<()> {
                     _ => {}
                 },
                 _ => {}
+            }
+        }
+
+        if app.mouse_capture != mouse_applied {
+            mouse_applied = app.mouse_capture;
+            if mouse_applied {
+                execute!(terminal.backend_mut(), EnableMouseCapture)?;
+            } else {
+                execute!(terminal.backend_mut(), DisableMouseCapture)?;
             }
         }
 
